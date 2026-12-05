@@ -1067,6 +1067,15 @@ function finalizarViaje(){
   toast('Viaje finalizado');
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+// un enlace ".../#clave=XXXX" deja la clave de TomTom guardada en este celular; lo que va
+// después del # no viaja al servidor, y se borra de la barra enseguida
+function _tomarClaveDelEnlace(){
+  const m=/^#clave=([A-Za-z0-9]{20,64})$/.exec(location.hash); if(!m) return;
+  try{ localStorage.setItem('sat_tomtom_key',m[1]); toast('Clave de TomTom guardada en este celular'); }
+  catch(e){ toast('No se pudo guardar la clave'); }
+}
+_tomarClaveDelEnlace();
+window.addEventListener('hashchange',()=>{ if(location.hash.startsWith('#clave=')){ _tomarClaveDelEnlace(); history.replaceState({screen:_pantallaActual},'','#'+_pantallaActual); } });
 history.replaceState({screen:'buscar'},'','#buscar');
 iniciarUbicacionActual();
 _chequearViajeEnCurso();

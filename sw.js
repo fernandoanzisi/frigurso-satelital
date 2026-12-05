@@ -1,4 +1,4 @@
-const CACHE = 'satelital-v6';
+const CACHE = 'satelital-v7';
 const PRECACHE = ['./', './index.html', './ruta.js', './datos/argentina.json', './manifest.json'];
 // tipografía y librería del mapa: cambian de URL si cambian, se pueden guardar
 const FIJOS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
