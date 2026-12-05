@@ -115,9 +115,7 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
 @media (prefers-reduced-motion:reduce){.mj,.aviso,#hoja>div{animation:none}.odo span,#nav-nafta,#baliza i{transition:none}}
 
 /* ═══════════════════════════════════════════════════════════════
-   IDENTIDAD FRIGURSO — splash (puro CSS, se va solo) + traba de
-   privacidad simple (contraseña, no cifra datos). Bloque agregado
-   por fuera de la app existente, no toca nada de la lógica de abajo.
+   IDENTIDAD FRIGURSO — splash en CSS puro, se va solo.
    ═══════════════════════════════════════════════════════════════ */
 #fg-splash{
   position:fixed;inset:0;z-index:9000;background:#0b1220;
@@ -145,20 +143,6 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
   text-transform:uppercase;color:#9fb0cc;margin-top:8px;
   opacity:0;animation:fg-word-in .5s ease 1.05s both;
 }
-#fg-lock{position:fixed;inset:0;z-index:8000;background:#0b1220;display:flex;align-items:center;justify-content:center;padding:24px;}
-.fg-lock-card{width:100%;max-width:380px;}
-.fg-lock-brand{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:30px;font-weight:800;font-stretch:condensed;font-size:15px;letter-spacing:.04em;color:#9fb0cc;text-transform:uppercase;}
-.fg-lock-brand .dot{width:9px;height:9px;border-radius:2px;background:#d7263d;transform:rotate(45deg);flex-shrink:0;}
-.fg-lock-title{font-size:14px;font-weight:700;margin-bottom:4px;color:#e8edf7;}
-.fg-lock-sub{font-size:12px;color:#63739a;margin-bottom:16px;}
-.fg-card{background:#111a2e;border:1px solid #1e2b47;border-radius:12px;padding:20px;}
-.fg-card label{display:block;font-size:12px;color:#9fb0cc;margin-bottom:6px;}
-.fg-card input{width:100%;background:#0e1626;border:1px solid #1e2b47;border-radius:9px;padding:11px 12px;color:#e8edf7;font-size:14px;box-sizing:border-box;}
-.fg-card .field{margin-bottom:14px;}
-.fg-card .btn-block{width:100%;border:none;border-radius:12px;padding:12px 18px;font-weight:700;font-size:13px;background:linear-gradient(135deg,#2dd4bf,#3b82f6);color:#06131f;cursor:pointer;}
-.fg-err{color:#ef4444;font-size:12px;margin:-4px 0 10px;display:none;}
-.fg-switch{text-align:center;margin-top:16px;font-size:12px;color:#63739a;}
-.fg-switch a{color:#2dd4bf;cursor:pointer;text-decoration:underline;}
 @media (prefers-reduced-motion: reduce){
   .fg-sash{animation:none;transform:rotate(-22deg) translateX(0);}
   .fg-wordmark,.fg-tagline{animation:none;opacity:1;transform:none;}
@@ -174,44 +158,20 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
   <div class="fg-tagline">Satelital</div>
 </div>
 
-<div id="fg-lock">
-  <div class="fg-lock-card">
-    <div class="fg-lock-brand"><div class="dot"></div><span>Frigurso</span></div>
-
-    <div id="lk-crear" class="fg-card" style="display:block;">
-      <div class="fg-lock-title">Creá tu acceso</div>
-      <div class="fg-lock-sub">Es solo para que nadie más abra la app desde este celular. No cifra los datos.</div>
-      <div class="field"><label>Contraseña (mínimo 4 caracteres)</label><input type="password" id="lk-pass" placeholder="••••••••"></div>
-      <div class="field"><label>Repetir contraseña</label><input type="password" id="lk-pass2" placeholder="••••••••"></div>
-      <div class="fg-err" id="lk-crear-err"></div>
-      <button class="btn-block" onclick="fgCrearAcceso()">Crear y entrar</button>
-    </div>
-
-    <div id="lk-ingresar" class="fg-card" style="display:none;">
-      <div class="fg-lock-title">Ingresá tu contraseña</div>
-      <div class="field"><input type="password" id="lk-pass-in" placeholder="Contraseña" onkeydown="if(event.key==='Enter')fgIngresarAcceso()"></div>
-      <div class="fg-err" id="lk-ing-err"></div>
-      <button class="btn-block" onclick="fgIngresarAcceso()">Ingresar</button>
-      <div class="fg-switch"><a onclick="fgOlvideAcceso()">Olvidé mi contraseña</a></div>
-    </div>
-  </div>
-</div>
-
 <div class="pantalla active" id="pantalla-buscar">
   <div class="cartel"><div>
     <div class="crece"><h1>Frigurso Satelital</h1><p id="origen-texto">Buscando tu ubicación...</p></div>
-    <button onclick="abrirHistorial()" aria-label="Historial de viajes" data-i="reloj"></button>
-    <button onclick="fgMostrarLock()" aria-label="Bloquear" data-i="candado"></button>
   </div></div>
   <div class="panel" id="viaje-en-curso-card" style="display:none;border:2px solid var(--verde)">
     <h2>Ibas hacia <span id="viaje-en-curso-destino"></span></h2>
     <button class="btn principal" onclick="retomarViajeEnCurso()">Retomar viaje</button>
-    <button class="btn plano" onclick="descartarViajeEnCurso()">Descartar</button>
+    <button class="btn plano" onclick="descartarViajeEnCurso()"><span data-i="tacho"></span>Descartar</button>
   </div>
   <div class="panel">
     <h2><label for="destino-input">¿A dónde vamos?</label></h2>
     <input class="input" id="destino-input" placeholder="Ej: Lago Lolog 954, o Bariloche" onkeydown="if(event.key==='Enter')buscarDestino()">
-    <button class="btn principal" onclick="buscarDestino()">Buscar</button>
+    <button class="btn principal" onclick="buscarDestino()"><span data-i="buscar"></span>Buscar</button>
+    <button class="btn" onclick="abrirHistorial()"><span data-i="reloj"></span>Historial de rutas</button>
     <button class="btn plano" id="btn-reubicar" onclick="iniciarUbicacionActual()" style="display:none">Volver a buscar mi ubicación</button>
   </div>
   <div class="panel" id="destino-resultados-card" style="display:none"><div id="destino-resultados"></div></div>
@@ -230,7 +190,7 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
     <div><b id="resumen-duracion">—</b><small>de manejo</small></div>
     <div><b id="resumen-llegada">—</b><small>llegada</small></div>
   </div>
-  <button class="btn principal" id="btn-iniciar-viaje" onclick="iniciarViaje()" disabled style="margin:0 0 10px">Iniciar viaje</button>
+  <button class="btn principal" id="btn-iniciar-viaje" onclick="iniciarViaje()" disabled style="margin:0 0 10px"><span data-i="navegar"></span>Iniciar viaje</button>
   <div id="preview-nafta"></div>
   <div class="panel"><h2>¿Conviene viajar?</h2><div id="preview-recomendacion-texto"></div></div>
   <div class="panel"><h2>Hoja de ruta</h2><div id="preview-hoja"></div></div>
@@ -278,15 +238,15 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
 
 <div id="hoja" onclick="if(event.target===this)cerrarCapas()"><div role="dialog" aria-label="Capas del mapa">
   <div class="tres">
-    <button class="chip" data-base="std" onclick="elegirBase('std')">Estándar</button>
-    <button class="chip" data-base="sat" onclick="elegirBase('sat')">Satélite</button>
-    <button class="chip" data-base="rel" onclick="elegirBase('rel')">Relieve</button>
+    <button class="chip" data-base="std" onclick="elegirBase('std')"><span data-i="calles"></span>Estándar</button>
+    <button class="chip" data-base="sat" onclick="elegirBase('sat')"><span data-i="satelite"></span>Satélite</button>
+    <button class="chip" data-base="rel" onclick="elegirBase('rel')"><span data-i="relieve"></span>Relieve</button>
   </div>
   <div class="dos">
-    <button class="chip" id="capa-3d" onclick="toggle3d()">Edificios 3D</button>
-    <button class="chip" id="capa-bus" onclick="toggleColectivos()">Paradas de colectivo</button>
-    <button class="chip" id="capa-trafico" onclick="toggleTrafico()">Tráfico</button>
-    <button class="chip" onclick="abrirStreetView()">Street View ↗</button>
+    <button class="chip" id="capa-3d" onclick="toggle3d()"><span data-i="edificios"></span>Edificios 3D</button>
+    <button class="chip" id="capa-bus" onclick="toggleColectivos()"><span data-i="bus"></span>Colectivos</button>
+    <button class="chip" id="capa-trafico" onclick="toggleTrafico()"><span data-i="trafico"></span>Tráfico</button>
+    <button class="chip" onclick="abrirStreetView()"><span data-i="calle"></span>Street View</button>
   </div>
   <div id="capa-aire" class="servicio" style="margin:12px 0 0"></div>
   <p class="nota" id="capa-nota">El satélite son fotos de archivo, no imagen en vivo. Los edificios sin altura cargada se ven con una altura genérica.</p>
@@ -299,8 +259,12 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
 <div id="overlay-historial">
   <div class="pantalla active">
     <div class="cartel"><div><button onclick="cerrarHistorial()" aria-label="Volver" data-i="volver"></button><div class="crece"><h1>Historial</h1><p>Guardado en este celular</p></div></div></div>
+    <div class="dos" style="margin-bottom:10px">
+      <button class="chip" id="tab-hechos" onclick="verHistorial('hechos')" style="justify-content:center">Viajes hechos</button>
+      <button class="chip" id="tab-buscadas" onclick="verHistorial('buscadas')" style="justify-content:center">Rutas buscadas</button>
+    </div>
     <div id="historial-lista"></div>
-    <button class="btn plano" id="btn-borrar-historial" onclick="borrarHistorialTodo()">Borrar todo el historial</button>
+    <button class="btn" id="btn-borrar-historial" onclick="borrarHistorialTodo()" style="color:var(--rojo);border-color:var(--rojo)"></button>
   </div>
 </div>
 
@@ -308,14 +272,31 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
 <script>
 const $=id=>document.getElementById(id);
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// íconos Lucide 0.460 (licencia ISC), lucide.dev
 const _I={
-  reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', candado:'<path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>',
-  volver:'<path d="M19 12H5m6-6-6 6 6 6"/>', capas:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',
-  nafta:'<path d="M4 21V4h9v17M2 21h13M4 10h9M13 8h3l3 3v7a1.5 1.5 0 0 0 3 0V9l-3-3"/>', radar:'<path d="M3 8h13v9H3zM16 11l5-3v9l-5-3"/>',
-  pozo:'<path d="M12 4 2 20h20zM12 10v4M12 17v.5"/>', mira:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
-  voz:'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>', cerrar:'<path d="M6 6l12 12M18 6 6 18"/>',
-  fin:'<path d="M5 22V3h14v11H5"/><path fill="currentColor" stroke="none" d="M5 3h4.7v3.7H5zM14.3 3H19v3.7h-4.7zM9.7 6.7h4.6v3.6H9.7zM5 10.3h4.7V14H5zM14.3 10.3H19V14h-4.7z"/>',
-  salida:'<circle cx="12" cy="12" r="5"/>', bus:'<path d="M5 4h14v13H5zM5 11h14M8 17v3M16 17v3"/>', ripio:'<path d="M3 20h18M6 16h.5M11 14h.5M16 17h.5M9 19h.5"/>'
+  reloj:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  volver:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  capas:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  nafta:'<line x1="3" x2="15" y1="22" y2="22"/><line x1="4" x2="14" y1="9" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/>',
+  radar:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  pozo:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  mira:'<line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>',
+  voz:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  mudo:'<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
+  cerrar:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  fin:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  salida:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
+  bus:'<path d="M4 6 2 7"/><path d="M10 6h4"/><path d="m22 7-2-1"/><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M8 15h.01"/><path d="M16 15h.01"/><path d="M6 19v2"/><path d="M18 21v-2"/>',
+  ripio:'<rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/>',
+  tacho:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  buscar:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  navegar:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+  calles:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  satelite:'<path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m8 12 4 4 6-6-4-4Z"/><path d="m16 8 3-3"/><path d="M9 21a6 6 0 0 0-6-6"/>',
+  relieve:'<path d="m8 3 4 8 5-5 5 15H2L8 3z"/>',
+  edificios:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+  trafico:'<path d="M9.3 6.2a4.55 4.55 0 0 0 5.4 0"/><path d="M7.9 10.7c.9.8 2.4 1.3 4.1 1.3s3.2-.5 4.1-1.3"/><path d="M13.9 3.5a1.93 1.93 0 0 0-3.8-.1l-3 10c-.1.2-.1.4-.1.6 0 1.7 2.2 3 5 3s5-1.3 5-3c0-.2 0-.4-.1-.5Z"/><path d="m7.5 12.2-4.7 2.7c-.5.3-.8.7-.8 1.1s.3.8.8 1.1l7.6 4.5c.9.5 2.1.5 3 0l7.6-4.5c.7-.3 1-.7 1-1.1s-.3-.8-.8-1.1l-4.7-2.8"/>',
+  calle:'<circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>',
 };
 const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+_I[n]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
@@ -633,7 +614,7 @@ async function _calcularYMostrarRuta(){
   _renderEstadoOficial(); _renderRecomendacion(); _renderClima(); _renderDestino(pedido);
   try{ const r=await _obtenerRuta(ORIGEN,DESTINO); if(pedido!==_pedidoRuta) return; RUTA=r; }
   catch(e){ if(pedido===_pedidoRuta){ $('preview-hoja').innerHTML='<div class="vacio">No se pudo calcular la ruta.</div><button class="btn" onclick="_calcularYMostrarRuta()">Reintentar</button>'; } return; }
-  _prepararRuta();
+  _prepararRuta(); _registrarBusqueda();
   $('preview-escudo').innerHTML=escudo(_refPrincipal());
   $('resumen-distancia').textContent=Math.round(RUTA.distanciaKm)+' km';
   $('resumen-duracion').textContent=duracion(RUTA.duracionMin);
@@ -830,17 +811,50 @@ function retomarViajeEnCurso(){
 }
 function descartarViajeEnCurso(){ _borrarViajeEnCurso(); }
 const _HISTORIAL_MAX=150;
-function _cargarHistorial(){ try{ return JSON.parse(localStorage.getItem('sat_historial_viajes')||'[]'); }catch(e){ return []; } }
-function borrarHistorialItem(i){ const h=_cargarHistorial(); h.splice(i,1); localStorage.setItem('sat_historial_viajes',JSON.stringify(h)); _renderHistorial(); }
-function borrarHistorialTodo(){ if(!confirm('¿Borrar todo el historial de viajes?')) return; localStorage.removeItem('sat_historial_viajes'); _renderHistorial(); }
-function _renderHistorial(){
-  const h=_cargarHistorial();
-  $('btn-borrar-historial').style.display=h.length?'':'none';
-  $('historial-lista').innerHTML=h.length?'<div class="panel">'+h.map((v,i)=>{
-    const d=new Date(v.fechaInicio);
-    return '<div class="fila"><span class="crece">'+esc(corto(v.origen))+' → '+esc(corto(v.destino))+'<small>'+d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' '+hora(d)+' · '+Math.round(v.distanciaKm)+' km · '+duracion(v.duracionRealMin)+'</small></span><button class="chip" onclick="borrarHistorialItem('+i+')" aria-label="Borrar viaje">'+ic('cerrar')+'</button></div>';
-  }).join('')+'</div>':'<div class="vacio">Todavía no hay viajes guardados.</div>';
+const _LISTAS={
+  hechos:{clave:'sat_historial_viajes', vacio:'Todavía no hiciste ningún viaje con la app.', borrar:'Borrar todos los viajes hechos'},
+  buscadas:{clave:'sat_rutas_buscadas', vacio:'Todavía no hay rutas buscadas.', borrar:'Borrar todas las rutas buscadas'}
+};
+let _lista='hechos';
+function _cargarHistorial(cual){ try{ return JSON.parse(localStorage.getItem(_LISTAS[cual||'hechos'].clave)||'[]'); }catch(e){ return []; } }
+function _guardarHistorial(cual,l){
+  try{ localStorage.setItem(_LISTAS[cual].clave,JSON.stringify(l.slice(0,_HISTORIAL_MAX))); }
+  catch(e){ toast('No hay espacio para guardar el historial'); }
 }
+// una entrada por destino y punto de partida: repetir la búsqueda la sube y suma una vez
+function _registrarBusqueda(){
+  const igual=(x,y)=>Ruta.distKm([x.lat,x.lon],[y.lat,y.lon])<0.3;
+  const l=_cargarHistorial('buscadas');
+  const i=l.findIndex(b=>igual(b.destino,DESTINO)&&igual(b.origen,ORIGEN));
+  const veces=i<0?1:l.splice(i,1)[0].veces+1;
+  l.unshift({origen:{nombre:ORIGEN.nombre,lat:ORIGEN.lat,lon:ORIGEN.lon},destino:{nombre:DESTINO.nombre,lat:DESTINO.lat,lon:DESTINO.lon},distanciaKm:RUTA.distanciaKm,duracionMin:RUTA.duracionMin,ts:Date.now(),veces});
+  _guardarHistorial('buscadas',l);
+}
+function borrarHistorialItem(i){ const h=_cargarHistorial(_lista); h.splice(i,1); _guardarHistorial(_lista,h); _renderHistorial(); }
+function borrarHistorialTodo(){ if(!confirm('¿'+_LISTAS[_lista].borrar+'?')) return; localStorage.removeItem(_LISTAS[_lista].clave); _renderHistorial(); }
+const _fechaHora=ts=>new Date(ts).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+hora(ts);
+function _renderHistorial(){
+  const h=_cargarHistorial(_lista), hechos=_lista==='hechos';
+  Object.keys(_LISTAS).forEach(k=>$('tab-'+k).classList.toggle('on',k===_lista));
+  const boton=$('btn-borrar-historial'); boton.style.display=h.length?'':'none'; boton.innerHTML=ic('tacho')+_LISTAS[_lista].borrar;
+  const total=hechos&&h.length?'<p class="nota" style="margin:0 0 10px">'+h.length+(h.length===1?' viaje, ':' viajes, ')+Math.round(h.reduce((t,v)=>t+v.distanciaKm,0))+' km de ruta.</p>':'';
+  $('historial-lista').innerHTML=h.length?total+'<div class="panel">'+h.map((v,i)=>{
+    const origen=hechos?v.origen:v.origen.nombre, destino=hechos?v.destino:v.destino.nombre;
+    const detalle=_fechaHora(hechos?v.fechaInicio:v.ts)+' · '+Math.round(v.distanciaKm)+' km · '+(hechos?duracion(v.duracionRealMin)+' en viaje':duracion(v.duracionMin)+' estimadas'+(v.veces>1?' · buscada '+v.veces+' veces':''));
+    return '<div class="fila"><button class="crece" style="background:none;border:0;padding:0;text-align:left;font:inherit" onclick="repetirRuta('+i+')">'+esc(corto(origen))+' → '+esc(corto(destino))+'<small>'+detalle+'</small><small style="color:var(--azul);font-weight:800">Ver esta ruta de nuevo</small></button><button class="chip" onclick="borrarHistorialItem('+i+')" style="color:var(--rojo);border-color:var(--rojo);flex:none;align-self:center">'+ic('tacho')+'Borrar</button></div>';
+  }).join('')+'</div>':'<div class="vacio">'+_LISTAS[_lista].vacio+'</div>';
+}
+// la ruta se vuelve a calcular desde donde estás ahora
+async function repetirRuta(i){
+  const v=_cargarHistorial(_lista)[i]; if(!v) return;
+  if(!ORIGEN){ toast('Todavía no tengo tu ubicación'); return; }
+  const destino=_lista==='buscadas'?v.destino:v.destinoPunto;
+  cerrarHistorial();
+  if(!destino){ $('destino-input').value=corto(v.destino); buscarDestino(); return; } // viajes viejos: sin coordenadas
+  DESTINO=Object.assign({},destino); RUTA=null;
+  _irAPantalla('preview'); await _calcularYMostrarRuta();
+}
+function verHistorial(cual){ _lista=cual; _renderHistorial(); }
 function abrirHistorial(){ _renderHistorial(); $('overlay-historial').style.display='block'; }
 function cerrarHistorial(){ $('overlay-historial').style.display='none'; }
 
@@ -1010,7 +1024,7 @@ function _hablar(texto){
   window.speechSynthesis.speak(u); // en cola: un aviso no corta al anterior
 }
 function toggleVozNav(){
-  _vozActiva=!_vozActiva; $('btn-voz-nav').classList.toggle('off',!_vozActiva);
+  _vozActiva=!_vozActiva; $('btn-voz-nav').classList.toggle('off',!_vozActiva); $('btn-voz-nav').innerHTML=ic(_vozActiva?'voz':'mudo');
   if(!_vozActiva&&'speechSynthesis' in window) window.speechSynthesis.cancel();
   toast(_vozActiva?'Voz activada':'Voz silenciada');
 }
@@ -1021,8 +1035,8 @@ function finalizarViaje(){
   if(_wakeLock){ _wakeLock.release().catch(()=>{}); _wakeLock=null; }
   if(_viajeInicioTs&&RUTA){
     const h=_cargarHistorial();
-    h.unshift({origen:ORIGEN.nombre,destino:DESTINO.nombre,distanciaKm:_kmPrevios+RUTA.distanciaKm,duracionRealMin:(Date.now()-_viajeInicioTs)/60000,fechaInicio:_viajeInicioTs,fechaFin:Date.now(),nivelRiesgo:_evaluarRiesgoRuta().nivel,estadoOficial:ESTADO_OFICIAL_RUTA});
-    localStorage.setItem('sat_historial_viajes',JSON.stringify(h.slice(0,_HISTORIAL_MAX)));
+    h.unshift({origen:ORIGEN.nombre,destino:DESTINO.nombre,destinoPunto:{nombre:DESTINO.nombre,lat:DESTINO.lat,lon:DESTINO.lon},distanciaKm:_kmPrevios+RUTA.distanciaKm,duracionRealMin:(Date.now()-_viajeInicioTs)/60000,fechaInicio:_viajeInicioTs,fechaFin:Date.now(),nivelRiesgo:_evaluarRiesgoRuta().nivel,estadoOficial:ESTADO_OFICIAL_RUTA});
+    _guardarHistorial('hechos',h);
   }
   _viajeInicioTs=null; _borrarViajeEnCurso(); _pedidoRuta++; RUTA=null; _auto=null;
   if(_mapas.nav){ _mapas.nav.m.remove(); _mapas.nav=null; }
@@ -1035,64 +1049,6 @@ history.replaceState({screen:'buscar'},'','#buscar');
 iniciarUbicacionActual();
 _chequearViajeEnCurso();
 _cargarPais().catch(()=>{}); // queda guardado para usarlo sin señal
-</script>
-
-<script>
-// ═══════════════════════════════════════════════════════════════
-// IDENTIDAD FRIGURSO — traba de privacidad simple, independiente del
-// resto de la app. No cifra datos, solo tapa la vista hasta que se
-// pone la contraseña. El desbloqueo es una acción del usuario, no
-// un timer, así que si esto tarda en cargar el peor caso es que el
-// botón no responda todavía — nunca queda trabado en silencio. Se
-// recuerda el desbloqueo durante la sesión (sessionStorage) para que
-// una recarga (ej. deslizar para actualizar) no vuelva a pedirla.
-// ═══════════════════════════════════════════════════════════════
-function fgErr(id, msg){ const el = document.getElementById(id); el.textContent = msg; el.style.display = 'block'; }
-function fgHideErr(id){ document.getElementById(id).style.display = 'none'; }
-async function _hashPass(pass){
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function fgOcultarLock(){
-  document.getElementById('fg-lock').style.display = 'none';
-  try{ localStorage.setItem('sat_unlocked','1'); }catch(e){}
-}
-function fgMostrarLock(){
-  try{ localStorage.removeItem('sat_unlocked'); }catch(e){}
-  document.getElementById('lk-pass-in').value = '';
-  fgHideErr('lk-ing-err');
-  document.getElementById('fg-lock').style.display = 'flex';
-}
-async function fgCrearAcceso(){
-  fgHideErr('lk-crear-err');
-  const p1 = document.getElementById('lk-pass').value;
-  const p2 = document.getElementById('lk-pass2').value;
-  if(!p1 || p1.length<4){ fgErr('lk-crear-err','Mínimo 4 caracteres'); return; }
-  if(p1!==p2){ fgErr('lk-crear-err','Las contraseñas no coinciden'); return; }
-  localStorage.setItem('sat_pass_hash', await _hashPass(p1));
-  fgOcultarLock();
-}
-async function fgIngresarAcceso(){
-  fgHideErr('lk-ing-err');
-  const p = document.getElementById('lk-pass-in').value;
-  if((await _hashPass(p)) === localStorage.getItem('sat_pass_hash')){
-    fgOcultarLock();
-  } else {
-    fgErr('lk-ing-err','Contraseña incorrecta');
-  }
-}
-function fgOlvideAcceso(){
-  if(!confirm('Vamos a borrar la contraseña de este celular para que puedas entrar de nuevo. Tus datos NO se borran.\n\n¿Continuar?')) return;
-  localStorage.removeItem('sat_pass_hash');
-  location.reload();
-}
-if(localStorage.getItem('sat_pass_hash')){
-  document.getElementById('lk-crear').style.display = 'none';
-  document.getElementById('lk-ingresar').style.display = 'block';
-  let yaDesbloqueado = false;
-  try{ yaDesbloqueado = localStorage.getItem('sat_unlocked') === '1'; }catch(e){}
-  if(yaDesbloqueado) fgOcultarLock();
-}
 </script>
 </body>
 </html>
