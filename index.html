@@ -428,7 +428,7 @@ async function _rutaOSRM(origen,destino,rumboActual){
   throw new Error('Sin ruta');
 }
 async function _obtenerRuta(origen,destino,rumboActual){
-  const clave=_leer('sat_tomtom_key','');
+  const clave=_claveTomTom();
   let r=null, fuente='osrm', problema='';
   if(clave){
     try{ r=await _rutaTomTom(origen,destino,rumboActual,clave); fuente='tomtom'; }
@@ -442,7 +442,7 @@ function _renderFuenteRuta(){
   const tt=RUTA.fuente==='tomtom';
   const texto=tt?'Tiempo de TomTom con el tráfico de ahora'+(RUTA.demoraMin>=1?', incluye '+duracion(RUTA.demoraMin)+' de demora':'')+'. Sin paradas.'
     :(RUTA.problema?RUTA.problema+'. ':'')+'Tiempo estimado sin tráfico (OSRM), sin paradas.';
-  $('preview-fuente').innerHTML='<p class="nota" style="margin:0 0 10px">'+esc(texto)+'</p>'+(tt?'':'<button class="btn" style="margin:0 0 10px" onclick="activarTrafico()">'+ic('trafico')+(_leer('sat_tomtom_key','')?'Revisar clave de TomTom':'Calcular con tráfico')+'</button>');
+  $('preview-fuente').innerHTML='<p class="nota" style="margin:0 0 10px">'+esc(texto)+'</p>'+(tt?'':'<button class="btn" style="margin:0 0 10px" onclick="activarTrafico()">'+ic('trafico')+(_claveTomTom()?'Revisar clave de TomTom':'Calcular con tráfico')+'</button>');
 }
 function activarTrafico(){ _hojaDe='preview'; if(cambiarClaveTrafico()) _calcularYMostrarRuta(true); }
 function _prepararRuta(){
@@ -682,6 +682,10 @@ async function _estilo(){
   return _estiloVector?JSON.parse(JSON.stringify(_estiloVector)):{version:8,sources:{osm:_raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap',19)},layers:[{id:'osm',type:'raster',source:'osm'}]};
 }
 const _leer=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } };
+// clave incluida a la vista por decisión del dueño (repo público); si alguien la usa, se anula
+// en developer.tomtom.com y se reemplaza acá. Una clave guardada en el celular tiene prioridad.
+const _CLAVE_INCLUIDA='O7lwEvd7Pa7kEtlm4LqSJs8LbDaCiq5f';
+const _claveTomTom=()=>_leer('sat_tomtom_key',_CLAVE_INCLUIDA);
 let _base=_leer('sat_capa','sat'), _edificios=false, _trafico=false, _colectivos=false, _paradas=[];
 const _mapas={preview:null, nav:null};
 let _hojaDe='preview';
@@ -713,7 +717,7 @@ function _aplicarCapas(donde){
   const ver=(id,v)=>{ if(m.getLayer(id)) m.setLayoutProperty(id,'visibility',v?'visible':'none'); };
   ver('sat',_base==='sat'); ver('topo',_base==='rel'); ver('sombra',_base==='rel');
   m.setTerrain(_base==='rel'?{source:'dem',exaggeration:1.4}:null);
-  const clave=_leer('sat_tomtom_key','');
+  const clave=_claveTomTom();
   if(_trafico && clave && !m.getSource('trafico')){
     m.addSource('trafico',_raster('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+encodeURIComponent(clave),'Tráfico © TomTom',20));
     m.addLayer({id:'trafico',type:'raster',source:'trafico'});
@@ -766,16 +770,16 @@ function toggle3d(){
   cerrarCapas();
 }
 function toggleTrafico(){
-  if(!_leer('sat_tomtom_key','') && !cambiarClaveTrafico()) return;
+  if(!_claveTomTom() && !cambiarClaveTrafico()) return;
   _trafico=!_trafico; _pintarHoja(); _aplicarCapas(_hojaDe);
 }
 function cambiarClaveTrafico(){
-  const k=prompt('Para calcular tiempos con tráfico hace falta una clave gratuita de developer.tomtom.com. Pegala acá; queda guardada solo en este celular:',_leer('sat_tomtom_key',''));
+  const k=prompt('Otra clave de developer.tomtom.com para usar en este celular. Vacío vuelve a la incluida:',_leer('sat_tomtom_key',''));
   if(k===null) return false;
   try{ localStorage.setItem('sat_tomtom_key',k.trim()); }catch(e){}
   ['preview','nav'].forEach(d=>{ const r=_mapas[d]; if(r&&r.m.getSource('trafico')){ r.m.removeLayer('trafico'); r.m.removeSource('trafico'); } });
-  _trafico=_trafico&&!!k.trim(); _pintarHoja(); _aplicarCapas(_hojaDe);
-  return !!k.trim();
+  _trafico=_trafico&&!!_claveTomTom(); _pintarHoja(); _aplicarCapas(_hojaDe);
+  return !!_claveTomTom();
 }
 function _posicionVista(){
   if(_pantallaActual==='nav'&&_ultima) return [_ultima.lat,_ultima.lon];
