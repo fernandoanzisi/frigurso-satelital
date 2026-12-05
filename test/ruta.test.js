@@ -18,4 +18,17 @@ const u=R.ubicarPasos(t,pasos); assert(Math.abs(u[1].km-5.56)<0.01);
 assert(Math.abs(R.minutosRestantes(u,u[1].km,t.total,13.3)-200/60)<0.01);
 const s=R.sobreRuta(t,[[-38.95,-68.0005,'cerca'],[-38.95,-68.02,'lejos'],[-38.99,-68,'antes']],100);
 assert.deepStrictEqual(s.map(x=>x.punto[2]),['antes','cerca']);
+// forma tomada de la documentación de TomTom, no de una respuesta real
+const tt=R.deTomTom({summary:{lengthInMeters:1000,travelTimeInSeconds:90,trafficDelayInSeconds:30},
+  legs:[{points:[{latitude:-39,longitude:-68},{latitude:-38.991,longitude:-68}]}],
+  guidance:{instructions:[
+    {maneuver:'DEPART',routeOffsetInMeters:0,travelTimeInSeconds:0,point:{latitude:-39,longitude:-68},street:'Salida'},
+    {maneuver:'ROUNDABOUT_RIGHT',roundaboutExitNumber:2,routeOffsetInMeters:400,travelTimeInSeconds:50,point:{latitude:-38.9964,longitude:-68},roadNumbers:['RN22']},
+    {maneuver:'CODIGO_NUEVO',routeOffsetInMeters:1000,travelTimeInSeconds:90,point:{latitude:-38.991,longitude:-68}}]}});
+assert.deepStrictEqual(tt.geometry.coordinates[0],[-68,-39]);
+assert.deepStrictEqual(tt.legs[0].steps.map(x=>[x.distance,x.duration]),[[400,50],[600,40],[0,0]]);
+assert.strictEqual(tt.legs[0].steps[1].maneuver.type,'roundabout');
+assert.strictEqual(tt.legs[0].steps[1].maneuver.exit,2);
+assert.strictEqual(tt.legs[0].steps[1].ref,'RN22');
+assert.strictEqual(tt.legs[0].steps[2].maneuver.type,'new name');
 console.log('ruta.js: ok');

@@ -104,6 +104,32 @@ function sobreRuta(t,puntos,maxM){
   }
   return out.sort((a,b)=>a.km-b.km);
 }
-const api={sobreRuta,distKm,preparar,proyectar,puntoEnKm,rumbo,simplificar,ubicarPasos,minutosRestantes,huecosDeNafta};
+// Convierte una ruta de TomTom (Routing API v1) a la forma de OSRM, que es la que lee la app
+const _TT={
+  ARRIVE:['arrive',''], ARRIVE_LEFT:['arrive','left'], ARRIVE_RIGHT:['arrive','right'], DEPART:['depart',''],
+  STRAIGHT:['new name','straight'], FOLLOW:['new name','straight'], SWITCH_MAIN_ROAD:['new name','straight'], SWITCH_PARALLEL_ROAD:['new name','straight'],
+  KEEP_RIGHT:['turn','slight right'], BEAR_RIGHT:['turn','slight right'], TURN_RIGHT:['turn','right'], SHARP_RIGHT:['turn','sharp right'],
+  KEEP_LEFT:['turn','slight left'], BEAR_LEFT:['turn','slight left'], TURN_LEFT:['turn','left'], SHARP_LEFT:['turn','sharp left'],
+  MAKE_UTURN:['turn','uturn'], TRY_MAKE_UTURN:['turn','uturn'],
+  ENTER_MOTORWAY:['merge',''], ENTER_FREEWAY:['merge',''], ENTER_HIGHWAY:['merge',''], ENTRANCE_RAMP:['merge',''],
+  TAKE_EXIT:['off ramp','slight right'], MOTORWAY_EXIT_RIGHT:['off ramp','slight right'], MOTORWAY_EXIT_LEFT:['off ramp','slight left'],
+  ROUNDABOUT_CROSS:['roundabout','straight'], ROUNDABOUT_RIGHT:['roundabout','right'], ROUNDABOUT_LEFT:['roundabout','left'], ROUNDABOUT_BACK:['roundabout','uturn']
+};
+function deTomTom(ruta){
+  const s=ruta.summary, ins=(ruta.guidance&&ruta.guidance.instructions)||[];
+  if(!ins.length) throw new Error('TomTom sin indicaciones');
+  const coords=[]; ruta.legs.forEach(l=>l.points.forEach(p=>coords.push([p.longitude,p.latitude])));
+  const steps=ins.map((x,i)=>{
+    const sig=ins[i+1], [type,modifier]=_TT[x.maneuver]||['new name','straight'];
+    return {
+      name:x.street||'', ref:(x.roadNumbers||[]).join(';'),
+      distance:sig?sig.routeOffsetInMeters-x.routeOffsetInMeters:0,
+      duration:sig?sig.travelTimeInSeconds-x.travelTimeInSeconds:0,
+      maneuver:{type,modifier,exit:x.roundaboutExitNumber,location:[x.point.longitude,x.point.latitude]}
+    };
+  });
+  return {distance:s.lengthInMeters, duration:s.travelTimeInSeconds, demora:s.trafficDelayInSeconds||0, geometry:{coordinates:coords}, legs:[{steps}]};
+}
+const api={deTomTom,sobreRuta,distKm,preparar,proyectar,puntoEnKm,rumbo,simplificar,ubicarPasos,minutosRestantes,huecosDeNafta};
 if(typeof module!=='undefined') module.exports=api; else g.Ruta=api;
 })(this);

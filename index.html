@@ -190,6 +190,7 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
     <div><b id="resumen-duracion">—</b><small>de manejo</small></div>
     <div><b id="resumen-llegada">—</b><small>llegada</small></div>
   </div>
+  <div id="preview-fuente"></div>
   <button class="btn principal" id="btn-iniciar-viaje" onclick="iniciarViaje()" disabled style="margin:0 0 10px"><span data-i="navegar"></span>Iniciar viaje</button>
   <div id="preview-nafta"></div>
   <div class="panel"><h2>¿Conviene viajar?</h2><div id="preview-recomendacion-texto"></div></div>
@@ -250,7 +251,7 @@ svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-wi
   </div>
   <div id="capa-aire" class="servicio" style="margin:12px 0 0"></div>
   <p class="nota" id="capa-nota">El satélite son fotos de archivo, no imagen en vivo. Los edificios sin altura cargada se ven con una altura genérica.</p>
-  <button class="btn plano" onclick="cambiarClaveTrafico()">Cambiar clave de tráfico</button>
+  <button class="btn plano" onclick="cambiarClaveTrafico()">Cambiar clave de TomTom</button>
   <button class="btn" onclick="cerrarCapas()">Cerrar</button>
 </div></div>
 
@@ -413,17 +414,37 @@ const _FLECHA={
   vuelta:'<path d="M34 45V18a11 11 0 0 0-22 0v14M4 25l8 9 8-9"/>', rotonda:'<circle cx="24" cy="23" r="9"/><path d="M24 46V33M24 13V3M17 10l7-8 7 8"/>',
   fin:'<path d="M12 45V6h26v20H12"/><path fill="#fff" stroke="none" d="M12 6h9v7h-9zM30 6h8v7h-8zM21 13h9v7h-9zM12 20h9v6h-9zM30 20h8v6h-8z"/>'
 };
-async function _obtenerRuta(origen,destino,rumboActual){
-  const q=origen.lon+','+origen.lat+';'+destino.lon+','+destino.lat+'?overview=full&geometries=geojson&steps=true'+(rumboActual!=null?'&bearings='+Math.round(rumboActual)+',60;':'');
-  let data=null;
-  for(const base of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){
-    try{ const d=await pedirJSON(base+q,20000); if(d.code==='Ok'&&d.routes.length){ data=d; break; } }catch(e){ /* sigue con el otro servidor */ }
-  }
-  if(!data) throw new Error('Sin ruta');
-  const r=data.routes[0];
-  const pasos=r.legs[0].steps.map(s=>({texto:_textoPaso(s), tipo:s.maneuver.type, mod:s.maneuver.modifier||'', calle:s.name||'', ref:s.ref||'', distanciaM:s.distance, duracionS:s.duration, lat:s.maneuver.location[1], lon:s.maneuver.location[0]}));
-  return {distanciaKm:r.distance/1000, duracionMin:r.duration/60, coordenadas:r.geometry.coordinates.map(c=>[c[1],c[0]]), pasos};
+// con clave: TomTom, que cuenta el tráfico. Sin clave o si falla: OSRM, que no lo cuenta
+async function _rutaTomTom(origen,destino,rumboActual,clave){
+  const q='https://api.tomtom.com/routing/1/calculateRoute/'+origen.lat+','+origen.lon+':'+destino.lat+','+destino.lon+'/json?traffic=true&travelMode=car&instructionsType=coded&language=es-ES&routeRepresentation=polyline'+(rumboActual!=null?'&vehicleHeading='+(Math.round(rumboActual)%360):'')+'&key='+encodeURIComponent(clave);
+  const d=await pedirJSON(q,20000);
+  return Ruta.deTomTom(d.routes[0]);
 }
+async function _rutaOSRM(origen,destino,rumboActual){
+  const q=origen.lon+','+origen.lat+';'+destino.lon+','+destino.lat+'?overview=full&geometries=geojson&steps=true'+(rumboActual!=null?'&bearings='+Math.round(rumboActual)+',60;':'');
+  for(const base of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){
+    try{ const d=await pedirJSON(base+q,20000); if(d.code==='Ok'&&d.routes.length) return d.routes[0]; }catch(e){ /* sigue con el otro servidor */ }
+  }
+  throw new Error('Sin ruta');
+}
+async function _obtenerRuta(origen,destino,rumboActual){
+  const clave=_leer('sat_tomtom_key','');
+  let r=null, fuente='osrm', problema='';
+  if(clave){
+    try{ r=await _rutaTomTom(origen,destino,rumboActual,clave); fuente='tomtom'; }
+    catch(e){ problema=/HTTP 40[13]/.test(e.message)?'TomTom rechazó la clave':/HTTP 429/.test(e.message)?'Se agotó el cupo de TomTom':'TomTom no respondió'; }
+  }
+  if(!r) r=await _rutaOSRM(origen,destino,rumboActual);
+  const pasos=r.legs[0].steps.map(s=>({texto:_textoPaso(s), tipo:s.maneuver.type, mod:s.maneuver.modifier||'', calle:s.name||'', ref:s.ref||'', distanciaM:s.distance, duracionS:s.duration, lat:s.maneuver.location[1], lon:s.maneuver.location[0]}));
+  return {distanciaKm:r.distance/1000, duracionMin:r.duration/60, demoraMin:(r.demora||0)/60, fuente, problema, coordenadas:r.geometry.coordinates.map(c=>[c[1],c[0]]), pasos};
+}
+function _renderFuenteRuta(){
+  const tt=RUTA.fuente==='tomtom';
+  const texto=tt?'Tiempo de TomTom con el tráfico de ahora'+(RUTA.demoraMin>=1?', incluye '+duracion(RUTA.demoraMin)+' de demora':'')+'. Sin paradas.'
+    :(RUTA.problema?RUTA.problema+'. ':'')+'Tiempo estimado sin tráfico (OSRM), sin paradas.';
+  $('preview-fuente').innerHTML='<p class="nota" style="margin:0 0 10px">'+esc(texto)+'</p>'+(tt?'':'<button class="btn" style="margin:0 0 10px" onclick="activarTrafico()">'+ic('trafico')+(_leer('sat_tomtom_key','')?'Revisar clave de TomTom':'Calcular con tráfico')+'</button>');
+}
+function activarTrafico(){ _hojaDe='preview'; if(cambiarClaveTrafico()) _calcularYMostrarRuta(true); }
 function _prepararRuta(){
   TRAZA=Ruta.preparar(RUTA.coordenadas);
   PASOS=Ruta.ubicarPasos(TRAZA,RUTA.pasos);
@@ -601,7 +622,7 @@ async function _renderDestino(pedido){
   try{ const a=await _aire(DESTINO.lat,DESTINO.lon); if(pedido===_pedidoRuta) el.innerHTML='<div class="fila"><span class="crece">'+esc(a.titulo)+'<small>'+esc(a.detalle)+'</small></span></div><div style="margin-top:10px">'+sv+'</div>'; }
   catch(e){ if(pedido===_pedidoRuta) el.innerHTML='<p class="nota" style="margin:0 0 10px">La calidad del aire no respondió.</p>'+sv; }
 }
-async function _calcularYMostrarRuta(){
+async function _calcularYMostrarRuta(repetida){
   const pedido=++_pedidoRuta;
   $('preview-titulo').textContent=corto(DESTINO.nombre);
   $('preview-sub').textContent='Desde '+corto(ORIGEN.nombre);
@@ -610,11 +631,12 @@ async function _calcularYMostrarRuta(){
   ['resumen-distancia','resumen-duracion','resumen-llegada'].forEach(i=>$(i).textContent='—');
   ESTADO_OFICIAL_RUTA=null; CLIMA_RUTA=[]; COMBUSTIBLE_RUTA=[]; RADARES_RUTA=[]; TRAMOS_MALOS_RUTA=[]; REPORTES_PROPIOS_RUTA=[];
   ESTADO_PAIS='cargando'; ESTADO_DATOS='cargando'; ESTADO_CLIMA='cargando'; $('preview-hoja').dataset.avance=0;
-  $('preview-nafta').innerHTML=''; $('preview-hoja').innerHTML='<div class="vacio">Calculando la ruta...</div>';
+  $('preview-nafta').innerHTML=''; $('preview-fuente').innerHTML=''; $('preview-hoja').innerHTML='<div class="vacio">Calculando la ruta...</div>';
   _renderEstadoOficial(); _renderRecomendacion(); _renderClima(); _renderDestino(pedido);
   try{ const r=await _obtenerRuta(ORIGEN,DESTINO); if(pedido!==_pedidoRuta) return; RUTA=r; }
   catch(e){ if(pedido===_pedidoRuta){ $('preview-hoja').innerHTML='<div class="vacio">No se pudo calcular la ruta.</div><button class="btn" onclick="_calcularYMostrarRuta()">Reintentar</button>'; } return; }
-  _prepararRuta(); _registrarBusqueda();
+  _prepararRuta(); if(!repetida) _registrarBusqueda();
+  _renderFuenteRuta();
   $('preview-escudo').innerHTML=escudo(_refPrincipal());
   $('resumen-distancia').textContent=Math.round(RUTA.distanciaKm)+' km';
   $('resumen-duracion').textContent=duracion(RUTA.duracionMin);
@@ -748,7 +770,7 @@ function toggleTrafico(){
   _trafico=!_trafico; _pintarHoja(); _aplicarCapas(_hojaDe);
 }
 function cambiarClaveTrafico(){
-  const k=prompt('El tráfico en vivo usa una clave gratuita de developer.tomtom.com. Pegala acá; queda guardada en este celular:',_leer('sat_tomtom_key',''));
+  const k=prompt('Para calcular tiempos con tráfico hace falta una clave gratuita de developer.tomtom.com. Pegala acá; queda guardada solo en este celular:',_leer('sat_tomtom_key',''));
   if(k===null) return false;
   try{ localStorage.setItem('sat_tomtom_key',k.trim()); }catch(e){}
   ['preview','nav'].forEach(d=>{ const r=_mapas[d]; if(r&&r.m.getSource('trafico')){ r.m.removeLayer('trafico'); r.m.removeSource('trafico'); } });
