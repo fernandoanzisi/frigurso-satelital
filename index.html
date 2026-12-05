@@ -2,85 +2,117 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#0a1930">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#006341">
 <title>Frigurso Satelital</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
 <style>
-  :root{
-    --bg:#0a1930;--bg2:#0e2340;--bg3:#163256;--card:#102743;--border:#1c3a5a;
-    --text:#eaf1fb;--text2:#a9bcd6;--text3:#6d84a8;
-    --accent:#3b9eff;--accent2:#38bdf8;--gold:#f5b83d;--green:#3ddc84;--red:#f66a6a;
-    --mono:'SF Mono',ui-monospace,Menlo,monospace;
-    --shadow:0 10px 30px -12px rgba(0,0,0,.5);
-    --sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overscroll-behavior-y:none}
-  html,body{overscroll-behavior-y:contain}
-  body{padding-top:var(--sat)}
-  .pantalla{display:none;min-height:100vh;padding:16px 16px calc(24px + var(--sab))}
-  .pantalla.active{display:block}
-  .header-title{font-size:22px;font-weight:900;letter-spacing:-.01em;margin-bottom:2px}
-  .header-sub{font-size:13px;color:var(--text3)}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
-  .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:15px}
-  .btn-primary{width:100%;padding:15px;border-radius:14px;background:var(--accent);color:#04152b;font-size:15px;font-weight:800;border:none;margin-bottom:8px}
-  .btn-primary:disabled{opacity:.45}
-  .btn-secondary{width:100%;padding:13px;border-radius:14px;background:var(--bg3);color:var(--text);font-size:14px;font-weight:700;border:1px solid var(--border);margin-bottom:8px}
-  .btn-ghost{width:100%;padding:12px;border-radius:14px;background:transparent;color:var(--text3);font-size:13px;font-weight:600;border:none}
-  .row-item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border)}
-  .row-item:last-child{border-bottom:none}
-  .row-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;background:rgba(59,158,255,.15)}
-  .row-title{font-size:14px;font-weight:600}
-  .row-sub{font-size:12px;color:var(--text3);margin-top:1px}
-  .pill{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--bg3);color:var(--text2)}
-  .pill.ok{color:var(--green);border-color:rgba(61,220,132,.35)}
-  .pill.warn{color:var(--gold);border-color:rgba(245,184,61,.35)}
-  .pill.bad{color:var(--red);border-color:rgba(246,106,106,.35)}
-  .toast{position:fixed;bottom:calc(20px + var(--sab));left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#04152b;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:all .25s;z-index:9999;white-space:nowrap;pointer-events:none;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .empty{padding:14px 4px;text-align:center;color:var(--text3);font-size:13px}
-
-  #mapa-preview{width:100%;height:38vh;min-height:220px;border-radius:16px;overflow:hidden;background:var(--bg3);margin-bottom:12px}
-  #mapa-preview .leaflet-control-attribution{background:rgba(16,39,67,.75);color:var(--text2);backdrop-filter:blur(3px);font-size:9px}
-  #mapa-preview .leaflet-bar,#mapa-preview .leaflet-bar a{background:var(--card);border-color:var(--border)!important;color:var(--text)}
-
-  .resumen-ruta{display:flex;gap:10px;margin-bottom:10px}
-  .resumen-box{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
-  .resumen-val{font-size:20px;font-weight:900;font-family:var(--mono)}
-  .resumen-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
-
-  /* pantalla de navegacion en vivo, full screen */
-  #pantalla-nav{padding:0;position:relative}
-  #mapa-nav{position:fixed;inset:0;z-index:1}
-  .nav-overlay-top{position:fixed;top:calc(10px + var(--sat));left:10px;right:10px;z-index:20;display:flex;flex-direction:column;gap:8px}
-  .nav-instruccion{background:rgba(10,25,48,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px}
-  .nav-instruccion-icono{font-size:30px;flex-shrink:0}
-  .nav-instruccion-texto{font-size:15px;font-weight:800;line-height:1.25}
-  .nav-instruccion-dist{font-size:12px;color:var(--accent2);font-weight:700;margin-top:2px}
-  .nav-aviso{background:rgba(245,184,61,.92);color:#241800;border-radius:14px;padding:10px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);animation:aviso-in .25s ease}
-  @keyframes aviso-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-  .nav-overlay-bottom{position:fixed;bottom:calc(10px + var(--sab));left:10px;right:10px;z-index:20;display:flex;gap:8px;align-items:flex-end}
-  .nav-datos{flex:1;background:rgba(10,25,48,.88);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);display:flex;gap:16px}
-  .nav-datos .d{flex:1;text-align:center}
-  .nav-datos .v{font-size:17px;font-weight:900;font-family:var(--mono)}
-  .nav-datos .l{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
-  .nav-btn-round{width:52px;height:52px;border-radius:50%;background:rgba(10,25,48,.88);backdrop-filter:blur(8px);border:1px solid var(--border);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);flex-shrink:0}
-  .nav-btn-round.activo{background:var(--accent);color:#04152b}
-  .nav-controles-top{position:fixed;top:calc(10px + var(--sat));right:10px;z-index:21;display:flex;flex-direction:column;gap:8px}
-
-  .auto-icono{width:26px;height:44px;transition:transform .35s linear}
-  .radar-icono,.fuel-icono,.pozo-icono{width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.85)}
-  .radar-icono{background:var(--red)}
-  .fuel-icono{background:var(--green)}
-  .pozo-icono{background:var(--gold)}
-  .pozo-propio-icono{background:#a855f7}
-
-  @keyframes pos-pulso{0%{transform:scale(.5);opacity:.7}100%{transform:scale(2.6);opacity:0}}
-  .pos-halo{position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:pos-pulso 1.8s ease-out infinite}
+:root{--verde:#006341;--azul:#0b4f9e;--papel:#f2f2ee;--blanco:#fff;--tinta:#111;--gris:#55585c;--linea:#c9c9c2;--amarillo:#f4c20d;--rojo:#c8102e;--asfalto:#33363a;--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--papel);color:var(--tinta);font-family:Overpass,'Segoe UI',Roboto,sans-serif;font-variant-numeric:tabular-nums;overscroll-behavior-y:contain}
+button,input{font-family:inherit}
+button{cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+svg.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pantalla{display:none;min-height:100vh;min-height:100dvh;padding:calc(10px + var(--sat)) 10px calc(24px + var(--sab));max-width:640px;margin:0 auto}
+.pantalla.active{display:block}
+.cartel{background:var(--verde);color:#fff;border-radius:12px;padding:5px;margin-bottom:10px}
+.cartel>div{border:3px solid #fff;border-radius:9px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.cartel h1{margin:0;font-size:24px;font-weight:900;line-height:1.1}
+.cartel p{margin:3px 0 0;font-size:14px;font-weight:600}
+.cartel button{background:none;border:2px solid #fff;color:#fff;border-radius:8px;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px}
+.crece{flex:1;min-width:0}
+.panel{background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:14px;margin-bottom:10px}
+.panel h2{margin:0 0 8px;font-size:15px;font-weight:800}
+.nota{font-size:12px;color:var(--gris);line-height:1.45;margin:8px 0 0}
+.input{width:100%;padding:14px;border-radius:8px;border:2px solid var(--tinta);background:#fff;color:var(--tinta);font-size:17px;font-weight:600}
+.btn{width:100%;display:flex;gap:8px;align-items:center;justify-content:center;padding:15px;border-radius:10px;border:2px solid var(--tinta);background:#fff;font-size:16px;font-weight:800;margin-top:8px}
+.btn.principal{background:var(--verde);border-color:var(--verde);color:#fff;font-size:19px}
+.btn.plano{border-color:transparent;background:transparent;color:var(--gris);font-size:14px}
+.btn:disabled{opacity:.45}
+.fila{display:flex;align-items:center;gap:12px;padding:12px 2px;border:0;border-bottom:1px solid var(--linea);background:none;width:100%;text-align:left;font-size:15px;font-weight:600}
+.fila:last-child{border-bottom:0}
+.fila small{display:block;font-weight:400;font-size:13px;color:var(--gris)}
+.fila em{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap}
+.servicio{background:var(--azul);color:#fff;border-radius:10px;border:3px solid #fff;outline:1px solid var(--azul);padding:10px 12px;display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;margin-bottom:12px}
+.servicio small{display:block;font-weight:400;font-size:12px;line-height:1.35}
+.servicio em{margin-left:auto;font-style:normal;font-size:23px;font-weight:900;white-space:nowrap}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--linea);border-radius:10px;margin-bottom:10px}
+.datos>div{text-align:center;padding:10px 4px;border-right:1px solid var(--linea)}.datos>div:last-child{border:0}
+.datos b{display:block;font-size:22px;font-weight:900}.datos small{font-size:12px;color:var(--gris);font-weight:600}
+.mapa-caja{position:relative;height:42vh;min-height:260px;border-radius:10px;overflow:hidden;background:#dcdcd4;margin-bottom:10px}
+.mapa{position:absolute!important;inset:0}
+.capas-btn{position:absolute;z-index:5;right:8px;bottom:8px;background:#fff;border:2px solid var(--tinta);border-radius:8px;padding:9px 12px;font-weight:800;font-size:13px;display:flex;gap:6px;align-items:center}
+.estado{border-radius:8px;padding:11px 12px;font-weight:800;font-size:15px;border:2px solid}
+.estado.ok{border-color:var(--verde);color:var(--verde)}.estado.warn{border-color:#8a6400;background:#fff3c4;color:#4d3800}.estado.bad{border-color:var(--rojo);background:var(--rojo);color:#fff}.estado.espera{border-color:var(--linea);color:var(--gris)}
+.razones{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:9px 12px;border-radius:8px;border:1.5px solid var(--tinta);background:#fff;font-size:13px;font-weight:600;color:var(--tinta);text-decoration:none}
+.chip.on{background:var(--tinta);color:#fff}
+/* hoja de ruta con mojones */
+.mj{display:grid;grid-template-columns:64px 28px 1fr auto;align-items:stretch;min-height:52px;animation:mj-in .35s both;animation-delay:calc(var(--n)*35ms)}
+.mj .km{align-self:center;background:#fff;border:2px solid var(--tinta);border-radius:14px 14px 3px 3px;margin-right:10px;text-align:center;font-weight:900;font-size:14px;padding:3px 0}
+.mj .as{background:var(--asfalto);position:relative}.mj .as:after{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:2px dashed var(--amarillo)}
+.mj .tx{align-self:center;padding:7px 0 7px 12px;font-weight:800;font-size:14px;line-height:1.25}.mj .tx small{display:block;font-weight:400;font-size:12px;color:var(--gris)}
+.mj .ic{align-self:center;padding-left:8px;font-size:19px;color:var(--azul)}
+@keyframes mj-in{from{opacity:0;transform:translateX(-14px)}}
+/* navegación */
+#pantalla-nav{padding:0;max-width:none}
+#pantalla-nav.active{position:fixed;inset:0;display:flex;flex-direction:column}
+#nav-area{flex:1;position:relative;min-height:0}
+#nav-arriba{position:absolute;z-index:5;left:8px;right:8px;top:calc(8px + var(--sat));max-width:560px;margin:0 auto;perspective:700px}
+#sign{transform-origin:top;box-shadow:0 4px 14px #0007;margin:0}
+#sign>div{padding:11px 12px}
+#nav-icono{width:50px;height:50px;flex:none}
+#nav-dist{font-size:42px;font-weight:900;line-height:1}
+#nav-texto{font-size:17px;font-weight:600;line-height:1.2;margin-top:2px}
+#nav-escudo{flex:none}
+#baliza{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#fff;padding:6px 5px;border-radius:4px;height:64px;flex:none}
+#baliza i{width:28px;height:10px;background:linear-gradient(155deg,transparent 28%,var(--verde) 28% 72%,transparent 72%);transition:opacity .35s,transform .35s}
+#baliza i.off{opacity:0;transform:translateX(18px)}
+#nav-nafta{margin:6px 0 0;padding:0;display:block;overflow:hidden;transform:translateX(-115%);visibility:hidden;transition:transform .7s cubic-bezier(.2,.9,.25,1.12),visibility 0s .7s}
+#nav-nafta.in{transform:none;visibility:visible;transition:transform .7s cubic-bezier(.2,.9,.25,1.12)}
+#nav-nafta>div{display:flex;gap:11px;align-items:center;padding:8px 12px}
+#nav-nafta s{display:block;height:6px;background:var(--amarillo);width:0}
+.aviso{margin-top:6px;border-radius:10px;border:3px solid var(--tinta);background:var(--amarillo);padding:10px 12px;font-weight:800;font-size:15px;display:flex;gap:10px;align-items:center;animation:aviso-in .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes aviso-in{from{opacity:0;transform:scale(.9) translateY(-10px)}}
+.limite{width:42px;height:42px;border-radius:50%;background:#fff;border:6px solid var(--rojo);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex:none}
+#nav-vel{position:absolute;z-index:5;left:8px;bottom:30px;width:78px;height:78px;border-radius:12px;background:#fff;border:3px solid var(--tinta);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#nav-vel b{font-size:32px;font-weight:900;line-height:1}#nav-vel small{font-size:11px;font-weight:600}
+#nav-botones{position:absolute;z-index:5;right:8px;bottom:30px;display:flex;flex-direction:column;gap:8px}
+#nav-botones button{width:54px;height:54px;border-radius:12px;background:#fff;border:3px solid var(--tinta);display:flex;align-items:center;justify-content:center;font-size:19px}
+#nav-botones button.off{background:var(--tinta);color:#fff}
+#btn-centrar{display:none!important;background:var(--azul)!important;color:#fff}#btn-centrar.ver{display:flex!important}
+#nav-calle{background:var(--tinta);color:#fff;text-align:center;font-size:14px;font-weight:800;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav-abajo{display:flex;align-items:stretch;background:var(--papel);padding-bottom:var(--sab)}
+#nav-abajo>div{flex:1;text-align:center;padding:7px 0 10px;border-right:1px solid var(--linea)}
+#nav-abajo small{display:block;font-size:12px;font-weight:600;color:var(--gris)}
+#nav-abajo button{width:64px;border:0;background:var(--rojo);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+.odo{display:flex;justify-content:center;height:32px;overflow:hidden;font-size:27px;font-weight:900;line-height:32px}
+.odo span{display:flex;flex-direction:column;transition:transform .5s cubic-bezier(.3,.7,.2,1)}.odo b{height:32px;font-weight:900;display:block}
+.camioneta{filter:drop-shadow(0 5px 5px #0009)}
+.camioneta .freno{stroke:#5a1015;transition:stroke .15s}.camioneta.frenando .freno{stroke:#ff2a1f}
+.poi{width:28px;height:28px;border-radius:6px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;box-shadow:0 2px 5px #0006;padding:0}
+.poi.fuel{background:var(--azul)}.poi.radar{background:var(--rojo);border-radius:50%}.poi.pozo{background:var(--amarillo);color:var(--tinta)}.poi.propio{background:#6b2fb3}
+.poi.bus{background:var(--amarillo);color:var(--tinta);width:22px;height:22px}
+.extremo{width:18px;height:18px;border-radius:50%;background:var(--azul);border:4px solid #fff;box-shadow:0 2px 5px #0007}
+/* hoja de capas */
+#hoja{position:fixed;inset:0;z-index:6000;background:#0007;display:none;align-items:flex-end;justify-content:center}
+#hoja.ver{display:flex}
+#hoja>div{background:var(--papel);width:100%;max-width:640px;max-height:80vh;overflow:auto;border-radius:16px 16px 0 0;border-top:6px solid var(--verde);padding:14px 12px calc(16px + var(--sab));animation:hoja-in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes hoja-in{from{transform:translateY(100%)}}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.tres .chip,.dos .chip{justify-content:center;padding:12px 6px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.toast{position:fixed;bottom:calc(120px + var(--sab));left:50%;transform:translate(-50%,16px);background:var(--tinta);color:#fff;padding:11px 16px;border-radius:8px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:9999;pointer-events:none;width:max-content;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.vacio{padding:12px 2px;color:var(--gris);font-size:14px}
+#overlay-historial{display:none;position:fixed;inset:0;z-index:7000;background:var(--papel);overflow-y:auto}
+.maplibregl-ctrl-attrib{font-size:10px;font-family:Overpass,sans-serif}
+@media (prefers-reduced-motion:reduce){.mj,.aviso,#hoja>div{animation:none}.odo span,#nav-nafta,#baliza i{transition:none}}
 
 /* ═══════════════════════════════════════════════════════════════
    IDENTIDAD FRIGURSO — splash (puro CSS, se va solo) + traba de
@@ -165,998 +197,844 @@
   </div>
 </div>
 
-<!-- PANTALLA 1: BUSCAR DESTINO -->
 <div class="pantalla active" id="pantalla-buscar">
-  <div style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
-    <div>
-      <div class="header-title">🛰️ Frigurso Satelital</div>
-      <div class="header-sub" id="origen-texto">Buscando tu ubicación...</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-shrink:0">
-      <button onclick="abrirHistorial()" title="Historial de viajes" style="width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;">🕓</button>
-      <button onclick="fgMostrarLock()" title="Bloquear" style="width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;">🔒</button>
-    </div>
+  <div class="cartel"><div>
+    <div class="crece"><h1>Frigurso Satelital</h1><p id="origen-texto">Buscando tu ubicación...</p></div>
+    <button onclick="abrirHistorial()" aria-label="Historial de viajes" data-i="reloj"></button>
+    <button onclick="fgMostrarLock()" aria-label="Bloquear" data-i="candado"></button>
+  </div></div>
+  <div class="panel" id="viaje-en-curso-card" style="display:none;border:2px solid var(--verde)">
+    <h2>Ibas hacia <span id="viaje-en-curso-destino"></span></h2>
+    <button class="btn principal" onclick="retomarViajeEnCurso()">Retomar viaje</button>
+    <button class="btn plano" onclick="descartarViajeEnCurso()">Descartar</button>
   </div>
-  <div class="card" id="viaje-en-curso-card" style="display:none;border-color:var(--accent)">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">Viaje en curso</div>
-    <div class="row-title" style="margin-bottom:10px">🚗 Ibas hacia <span id="viaje-en-curso-destino">—</span></div>
-    <button class="btn-primary" onclick="retomarViajeEnCurso()">Retomar viaje</button>
-    <button class="btn-ghost" onclick="descartarViajeEnCurso()">Descartar</button>
-  </div>
-  <div class="card">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">¿A dónde vamos?</div>
+  <div class="panel">
+    <h2><label for="destino-input">¿A dónde vamos?</label></h2>
     <input class="input" id="destino-input" placeholder="Ej: Lago Lolog 954, o Bariloche" onkeydown="if(event.key==='Enter')buscarDestino()">
-    <div style="height:8px"></div>
-    <button class="btn-secondary" onclick="buscarDestino()">🔎 Buscar</button>
+    <button class="btn principal" onclick="buscarDestino()">Buscar</button>
+    <button class="btn plano" id="btn-reubicar" onclick="iniciarUbicacionActual()" style="display:none">Volver a buscar mi ubicación</button>
   </div>
-  <div class="card" id="destino-resultados-card" style="display:none">
-    <div id="destino-resultados"></div>
-  </div>
-  <div class="card" style="font-size:11px;color:var(--text3)">Rutas reales (OpenStreetMap), mapa satelital real, combustible y radares fijos reales en el camino, alertas de clima real en la ruta. Los radares móviles y el estado exacto de la calzada no se pueden saber de antemano — donde haya dato real de OSM sobre pozos/ripio se muestra, pero no es garantía completa.</div>
+  <div class="panel" id="destino-resultados-card" style="display:none"><div id="destino-resultados"></div></div>
+  <p class="nota">Datos de OpenStreetMap (rutas, nafta, radares fijos, ripio) y Open-Meteo (clima y aire). Pueden estar incompletos. Los radares móviles no figuran en ninguna fuente.</p>
 </div>
 
-<!-- PANTALLA 2: PREVIEW DE RUTA -->
 <div class="pantalla" id="pantalla-preview">
-  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-    <button class="nav-btn-round" style="position:static;width:38px;height:38px;font-size:15px" onclick="volverABuscar()">←</button>
-    <div style="flex:1;min-width:0">
-      <div class="header-title" id="preview-titulo" style="font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ruta</div>
-      <div class="header-sub" id="preview-sub">—</div>
-    </div>
+  <div class="cartel"><div>
+    <button onclick="volverABuscar()" aria-label="Volver" data-i="volver"></button>
+    <div class="crece"><h1 id="preview-titulo">Ruta</h1><p id="preview-sub"></p></div>
+    <span id="preview-escudo"></span>
+  </div></div>
+  <div class="mapa-caja"><div class="mapa" id="mapa-preview"></div><button class="capas-btn" onclick="abrirCapas('preview')"><span data-i="capas"></span>Capas</button></div>
+  <div class="datos">
+    <div><b id="resumen-distancia">—</b><small>distancia</small></div>
+    <div><b id="resumen-duracion">—</b><small>de manejo</small></div>
+    <div><b id="resumen-llegada">—</b><small>llegada</small></div>
   </div>
-  <div id="mapa-preview"></div>
-  <div class="resumen-ruta">
-    <div class="resumen-box"><div class="resumen-val" id="resumen-distancia">—</div><div class="resumen-lbl">Distancia</div></div>
-    <div class="resumen-box"><div class="resumen-val" id="resumen-duracion">—</div><div class="resumen-lbl">Duración</div></div>
-    <div class="resumen-box"><div class="resumen-val" id="resumen-llegada">—</div><div class="resumen-lbl">Llegada est.</div></div>
+  <button class="btn principal" id="btn-iniciar-viaje" onclick="iniciarViaje()" disabled style="margin:0 0 10px">Iniciar viaje</button>
+  <div id="preview-nafta"></div>
+  <div class="panel"><h2>¿Conviene viajar?</h2><div id="preview-recomendacion-texto"></div></div>
+  <div class="panel"><h2>Hoja de ruta</h2><div id="preview-hoja"></div></div>
+  <div class="panel"><h2>Clima a la hora que vas a pasar</h2><div id="preview-clima"></div></div>
+  <div class="panel"><h2>En destino</h2><div id="preview-destino"></div></div>
+  <div class="panel">
+    <h2>Estado oficial de la ruta</h2>
+    <p class="nota" style="margin:0 0 10px">No hay una fuente automática. Mirá una de estas y marcá lo que dice.</p>
+    <div class="chips" id="preview-fuentes-oficiales"></div>
+    <div class="chips" id="preview-estado-oficial-botones" style="margin-top:12px"></div>
+    <p class="nota" id="preview-estado-oficial-actual"></p>
   </div>
-  <div class="resumen-ruta" id="temp-origen-destino" style="display:none">
-    <div class="resumen-box"><div class="resumen-val" id="temp-origen">—</div><div class="resumen-lbl" id="temp-origen-lbl">Origen</div></div>
-    <div class="resumen-box"><div class="resumen-val" id="temp-destino">—</div><div class="resumen-lbl" id="temp-destino-lbl">Destino</div></div>
-  </div>
-  <div class="card" id="preview-recomendacion-card">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">¿Conviene viajar?</div>
-    <div id="preview-recomendacion-texto"><div class="empty">Calculando...</div></div>
-  </div>
-  <div class="card">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">Estado oficial de la ruta</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">No hay ninguna app/API en Argentina que dé cortes de ruta en vivo de forma automática — mirá una fuente oficial real y marcá acá lo que dice, así queda guardado en tu recomendación de viaje.</div>
-    <div style="display:flex;flex-wrap:wrap;gap:0 0;margin-bottom:10px" id="preview-fuentes-oficiales"></div>
-    <div id="preview-estado-oficial-botones" style="margin-bottom:6px"></div>
-    <div id="preview-estado-oficial-actual" style="font-size:12px;color:var(--text3)"></div>
-  </div>
-  <div class="card">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">En el camino</div>
-    <div id="preview-datos-ruta"><div class="empty">Buscando combustible, radares y estado de la ruta...</div></div>
-  </div>
-  <div class="card" id="preview-clima-card" style="display:none">
-    <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px">Clima real en el camino</div>
-    <div id="preview-clima"></div>
-  </div>
-  <button class="btn-primary" id="btn-iniciar-viaje" onclick="iniciarViaje()" disabled>🚗 Iniciar viaje</button>
-  <div class="card" style="font-size:11px;color:var(--text3)">La navegación necesita la pantalla prendida y la app abierta — ninguna web puede guiarte con el teléfono bloqueado.</div>
+  <p class="nota">La navegación necesita la pantalla prendida y la app abierta.</p>
 </div>
 
-<!-- PANTALLA 3: NAVEGACION EN VIVO -->
 <div class="pantalla" id="pantalla-nav">
-  <div id="mapa-nav"></div>
-  <div class="nav-overlay-top">
-    <div class="nav-instruccion">
-      <div class="nav-instruccion-icono" id="nav-icono-instruccion">🚗</div>
-      <div style="flex:1;min-width:0">
-        <div class="nav-instruccion-texto" id="nav-texto-instruccion">Buscando señal GPS...</div>
-        <div class="nav-instruccion-dist" id="nav-dist-instruccion"></div>
-      </div>
+  <div id="nav-area">
+    <div class="mapa" id="mapa-nav"></div>
+    <div id="nav-arriba">
+      <div class="cartel" id="sign"><div>
+        <svg id="nav-icono" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="5"></svg>
+        <div class="crece"><div id="nav-dist"></div><div id="nav-texto">Buscando señal GPS...</div></div>
+        <div id="baliza" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span id="nav-escudo"></span>
+      </div></div>
+      <div class="servicio" id="nav-nafta"><div><span data-i="nafta"></span><div class="crece"><span id="nav-nafta-nombre"></span><small id="nav-nafta-nota"></small></div><em id="nav-nafta-dist"></em></div><s></s></div>
+      <div id="nav-avisos" aria-live="assertive"></div>
     </div>
-    <div class="nav-instruccion" style="padding:8px 14px;gap:10px">
-      <div style="font-size:15px">📍</div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.3px">Estás en</div>
-        <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="nav-calle-actual">—</div>
-      </div>
+    <div id="nav-vel"><b id="nav-velocidad">—</b><small>km/h GPS</small></div>
+    <div id="nav-botones">
+      <button id="btn-centrar" onclick="recentrar()" aria-label="Volver a mi posición" data-i="mira"></button>
+      <button onclick="abrirCapas('nav')" aria-label="Capas" data-i="capas"></button>
+      <button id="btn-voz-nav" onclick="toggleVozNav()" aria-label="Voz" data-i="voz"></button>
+      <button onclick="reportarPozoAca()" aria-label="Marcar pozo acá" data-i="pozo"></button>
     </div>
-    <div id="nav-avisos"></div>
   </div>
-  <div class="nav-controles-top">
-    <button class="nav-btn-round" id="btn-capa-nav" onclick="toggleCapaMapa('nav')">🗺️</button>
-    <button class="nav-btn-round activo" id="btn-voz-nav" onclick="toggleVozNav()">🔊</button>
-    <button class="nav-btn-round" onclick="reportarPozoAca()" style="background:rgba(168,85,247,.85)">🕳️</button>
-  </div>
-  <div class="nav-overlay-bottom">
-    <div class="nav-datos">
-      <div class="d"><div class="v" id="nav-restante-km">—</div><div class="l">Km restantes</div></div>
-      <div class="d"><div class="v" id="nav-eta">—</div><div class="l">Llegada</div></div>
-    </div>
-    <button class="nav-btn-round" onclick="finalizarViaje()" style="background:var(--red);color:#fff">✕</button>
+  <div id="nav-calle">—</div>
+  <div id="nav-abajo">
+    <div><div class="odo" id="odo-restan"><b>—</b></div><small>km faltan</small></div>
+    <div><div class="odo" id="odo-hechos"><b>—</b></div><small>km recorridos</small></div>
+    <div><div class="odo"><b id="nav-eta">—</b></div><small>llegada</small></div>
+    <button onclick="finalizarViaje()" aria-label="Terminar viaje" data-i="cerrar"></button>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="hoja" onclick="if(event.target===this)cerrarCapas()"><div role="dialog" aria-label="Capas del mapa">
+  <div class="tres">
+    <button class="chip" data-base="std" onclick="elegirBase('std')">Estándar</button>
+    <button class="chip" data-base="sat" onclick="elegirBase('sat')">Satélite</button>
+    <button class="chip" data-base="rel" onclick="elegirBase('rel')">Relieve</button>
+  </div>
+  <div class="dos">
+    <button class="chip" id="capa-3d" onclick="toggle3d()">Edificios 3D</button>
+    <button class="chip" id="capa-bus" onclick="toggleColectivos()">Paradas de colectivo</button>
+    <button class="chip" id="capa-trafico" onclick="toggleTrafico()">Tráfico</button>
+    <button class="chip" onclick="abrirStreetView()">Street View ↗</button>
+  </div>
+  <div id="capa-aire" class="servicio" style="margin:12px 0 0"></div>
+  <p class="nota" id="capa-nota">El satélite son fotos de archivo, no imagen en vivo. Los edificios sin altura cargada se ven con una altura genérica.</p>
+  <button class="btn plano" onclick="cambiarClaveTrafico()">Cambiar clave de tráfico</button>
+  <button class="btn" onclick="cerrarCapas()">Cerrar</button>
+</div></div>
 
-<!-- OVERLAY: HISTORIAL DE VIAJES (guardado en este celular, no en un servidor) -->
-<div id="overlay-historial" style="display:none;position:fixed;inset:0;z-index:7000;background:var(--bg);overflow-y:auto">
-  <div style="padding:16px 16px calc(24px + var(--sab))">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-      <button class="nav-btn-round" style="position:static;width:38px;height:38px;font-size:15px" onclick="cerrarHistorial()">←</button>
-      <div style="flex:1"><div class="header-title" style="font-size:18px">🕓 Historial de viajes</div><div class="header-sub">Guardado en este celular</div></div>
-    </div>
+<div class="toast" id="toast" role="status"></div>
+
+<div id="overlay-historial">
+  <div class="pantalla active">
+    <div class="cartel"><div><button onclick="cerrarHistorial()" aria-label="Volver" data-i="volver"></button><div class="crece"><h1>Historial</h1><p>Guardado en este celular</p></div></div></div>
     <div id="historial-lista"></div>
-    <button class="btn-ghost" id="btn-borrar-historial" onclick="borrarHistorialTodo()" style="display:none;margin-top:6px">🗑️ Borrar todo el historial</button>
+    <button class="btn plano" id="btn-borrar-historial" onclick="borrarHistorialTodo()">Borrar todo el historial</button>
   </div>
 </div>
 
+<script src="ruta.js"></script>
 <script>
-// ═══════════════════════════════════════════════════════════════
-// UTILIDADES BASE
-// ═══════════════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const _I={
+  reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', candado:'<path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>',
+  volver:'<path d="M19 12H5m6-6-6 6 6 6"/>', capas:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+  nafta:'<path d="M4 21V4h9v17M2 21h13M4 10h9M13 8h3l3 3v7a1.5 1.5 0 0 0 3 0V9l-3-3"/>', radar:'<path d="M3 8h13v9H3zM16 11l5-3v9l-5-3"/>',
+  pozo:'<path d="M12 4 2 20h20zM12 10v4M12 17v.5"/>', mira:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+  voz:'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>', cerrar:'<path d="M6 6l12 12M18 6 6 18"/>',
+  fin:'<path d="M5 22V3h14v11H5"/><path fill="currentColor" stroke="none" d="M5 3h4.7v3.7H5zM14.3 3H19v3.7h-4.7zM9.7 6.7h4.6v3.6H9.7zM5 10.3h4.7V14H5zM14.3 10.3H19V14h-4.7z"/>',
+  salida:'<circle cx="12" cy="12" r="5"/>', bus:'<path d="M5 4h14v13H5zM5 11h14M8 17v3M16 17v3"/>', ripio:'<path d="M3 20h18M6 16h.5M11 14h.5M16 17h.5M9 19h.5"/>'
+};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+_I[n]+'</svg>';
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
+// escudo de ruta a partir del "ref" real (RN22, RP7, A001...)
+function escudo(ref){
+  const m=/\b(RN|RP)\s*0*(\d+[A-Z]?)/.exec(ref||''); if(!m) return '';
+  return '<svg width="46" height="48" viewBox="0 0 46 48" role="img" aria-label="'+m[1]+' '+m[2]+'"><path d="M3 4h40v22c0 11-10 16-20 20C13 42 3 37 3 26z" fill="#fff" stroke="#111" stroke-width="2.5"/><g fill="#111" font-family="Overpass,sans-serif" text-anchor="middle" font-weight="900"><text x="23" y="17" font-size="11">'+m[1]+'</text><text x="23" y="36" font-size="'+(m[2].length>2?15:19)+'">'+m[2]+'</text></g></svg>';
+}
 let _toastT;
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),2800); }
-async function _fetchConTimeout(url, ms, opts){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(), ms||13000);
-  try{ return await fetch(url, Object.assign({signal:controller.signal}, opts||{})); }
-  finally{ clearTimeout(timer); }
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),3200); }
+async function pedirJSON(url, ms){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(), ms||13000);
+  try{ const r=await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+  finally{ clearTimeout(t); }
 }
-function _distanciaKm(lat1,lon1,lat2,lon2){
-  const R=6371, toRad=d=>d*Math.PI/180;
-  const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
-  const a=Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
-}
-function _rumbo(lat1,lon1,lat2,lon2){
-  const toRad=d=>d*Math.PI/180, toDeg=r=>r*180/Math.PI;
-  const y=Math.sin(toRad(lon2-lon1))*Math.cos(toRad(lat2));
-  const x=Math.cos(toRad(lat1))*Math.sin(toRad(lat2))-Math.sin(toRad(lat1))*Math.cos(toRad(lat2))*Math.cos(toRad(lon2-lon1));
-  return (toDeg(Math.atan2(y,x))+360)%360;
-}
+const num=(v,d)=>v.toFixed(d).replace('.',',');
+const kmTxt=k=>k<1?(Math.round(k*100)*10)+' m':(k<10?num(k,1):Math.round(k))+' km';
+const hora=ts=>{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const duracion=min=>{ const m=Math.round(min), h=Math.floor(m/60); return (h?h+' h ':'')+(m%60)+(h?'':' min'); };
+const corto=n=>String(n||'').split(',')[0];
+
+/* ── pantallas e historial del navegador (el "atrás" no corta un viaje) ── */
 let _pantallaActual='buscar';
 function mostrarPantalla(id){
-  document.querySelectorAll('.pantalla').forEach(p=>p.classList.remove('active'));
-  document.getElementById('pantalla-'+id).classList.add('active');
-  _pantallaActual=id;
+  document.querySelectorAll('body>.pantalla').forEach(p=>p.classList.remove('active'));
+  $('pantalla-'+id).classList.add('active'); _pantallaActual=id; window.scrollTo(0,0);
 }
-
-// ═══════════════════════════════════════════════════════════════
-// HISTORIAL DE NAVEGACION (para que el botón/gesto "atrás" del celular
-// no cierre la app de una: cada pantalla es una entrada real del
-// historial. En la pantalla de navegación en vivo, además, un "atrás"
-// accidental NO cancela el viaje — hay que usar el botón ✕ a propósito.
-// ═══════════════════════════════════════════════════════════════
-const _PROFUNDIDAD={buscar:0, preview:1, nav:2};
-let _saliendoNavIntencional=false, _extraPushesNav=0;
-function _irAPantalla(id){
-  history.pushState({screen:id, profundidad:_PROFUNDIDAD[id]}, '', '#'+id);
-  if(id==='nav') _extraPushesNav=0;
-  mostrarPantalla(id);
-}
+let _saliendoNavIntencional=false, _extraPushesNav=0, _desdeBuscar=false;
+function _irAPantalla(id){ if(id==='nav') _desdeBuscar=_pantallaActual==='buscar'; history.pushState({screen:id},'', '#'+id); if(id==='nav') _extraPushesNav=0; mostrarPantalla(id); }
 window.addEventListener('popstate', e=>{
+  cerrarCapas();
   if(_pantallaActual==='nav' && !_saliendoNavIntencional){
-    // cada intento de "atrás" durante la navegación en vivo agrega una entrada
-    // más al historial (no lo dejamos irse) — hay que contarlas para que
-    // finalizarViaje() sepa exactamente cuántos pasos retroceder al cerrar
-    history.pushState({screen:'nav', profundidad:2}, '', '#nav');
-    _extraPushesNav++;
-    toast('⬅️ Para salir de la navegación usá el botón ✕');
-    return;
+    history.pushState({screen:'nav'},'', '#nav'); _extraPushesNav++;
+    toast('Para salir de la navegación tocá la cruz roja'); return;
   }
   _saliendoNavIntencional=false;
-  const estado=e.state || {screen:'buscar', profundidad:0};
-  if(estado.screen==='buscar'){ DESTINO=null; RUTA=null; }
-  mostrarPantalla(estado.screen);
+  const s=(e.state&&e.state.screen)||'buscar';
+  if(s==='buscar'||!RUTA){ _pedidoRuta++; mostrarPantalla('buscar'); } else mostrarPantalla(s);
 });
 
-// ═══════════════════════════════════════════════════════════════
-// ESTADO GLOBAL
-// ═══════════════════════════════════════════════════════════════
-let ORIGEN=null, DESTINO=null, RUTA=null;
-let RADARES_RUTA=[], COMBUSTIBLE_RUTA=[], TRAMOS_MALOS_RUTA=[], ALERTAS_CLIMA_RUTA=[], REPORTES_PROPIOS_RUTA=[];
-let _resultadosBusqueda=[];
-let _avisadosEnEsteViaje={};
-let _vozActiva=true;
+let ORIGEN=null, DESTINO=null, RUTA=null, TRAZA=null, PASOS=[];
+let RADARES_RUTA=[], COMBUSTIBLE_RUTA=[], TRAMOS_MALOS_RUTA=[], REPORTES_PROPIOS_RUTA=[], CLIMA_RUTA=[];
+let ESTADO_DATOS='cargando'; // ripio, en vivo: 'cargando' | 'completo' | 'parcial' | 'sin'
+let ESTADO_PAIS='cargando';  // nafta y radares, incluidos en la app: 'cargando' | 'completo' | 'sin'
+let _pedidoRuta=0;
 
-// ═══════════════════════════════════════════════════════════════
-// REPORTES PROPIOS DE POZOS/MAL ESTADO (guardados en ESTE dispositivo — no
-// hay servidor compartido todavia, asi que no le sirve a otros usuarios/
-// dispositivos hasta que se decida sumar un backend, igual que quedo
-// pausado con las notificaciones push de Frigurso Clima)
-// ═══════════════════════════════════════════════════════════════
-function _cargarReportesPropios(){
-  try{ return JSON.parse(localStorage.getItem('sat_reportes_propios')||'[]'); }catch(e){ return []; }
-}
-function _guardarReportePropio(lat, lon){
-  const reportes=_cargarReportesPropios();
-  reportes.push({lat, lon, ts:Date.now()});
-  localStorage.setItem('sat_reportes_propios', JSON.stringify(reportes));
-  return reportes;
-}
-function reportarPozoAca(){
-  if(_ultimaLat==null || _ultimaLon==null){ toast('⚠️ Todavía no hay posición GPS'); return; }
-  _guardarReportePropio(_ultimaLat, _ultimaLon);
-  const marker=L.marker([_ultimaLat,_ultimaLon], {icon:L.divIcon({className:'', html:'<div class="pozo-propio-icono pozo-icono">🕳️</div>', iconSize:[24,24]})}).addTo(_mapaNav);
-  toast('🕳️ Guardado en tu celular — te va a avisar si volvés a pasar por acá');
-}
-// filtra los reportes propios a los que estan a menos de X km de la ruta actual, para no
-// arrastrar reportes de otros viajes/lugares que no tienen nada que ver con este camino
-function _reportesPropiosEnRuta(coordenadas, radioKm){
-  const todos=_cargarReportesPropios();
-  const decimado=_decimarRuta(coordenadas, 10);
-  return todos.filter(r => decimado.some(p => _distanciaKm(p[0],p[1],r.lat,r.lon)<=radioKm));
-}
-
-// ═══════════════════════════════════════════════════════════════
-// LEAFLET ON-DEMAND (mismo patron ya probado en Frigurso Clima)
-// ═══════════════════════════════════════════════════════════════
-let _leafletCargado=false, _leafletCargando=null;
-function _cargarLeaflet(){
-  if(_leafletCargado) return Promise.resolve();
-  if(_leafletCargando) return _leafletCargando;
-  _leafletCargando=new Promise((resolve,reject)=>{
-    const link=document.createElement('link');
-    link.rel='stylesheet'; link.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
-    document.head.appendChild(link);
-    const script=document.createElement('script');
-    script.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
-    script.onload=()=>{ _leafletCargado=true; resolve(); };
-    script.onerror=()=>reject(new Error('No se pudo cargar el mapa'));
-    document.head.appendChild(script);
-  });
-  return _leafletCargando;
-}
-function _capaSatelite(){
-  return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Esri World Imagery'});
-}
-function _capaMapa(){
-  return L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png', {maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap, © CARTO'});
-}
-
-// ═══════════════════════════════════════════════════════════════
-// GEOLOCALIZACION Y BUSQUEDA DE DESTINO (mismo patron probado: vigia
-// propio de timeout porque el navegador no garantiza que getCurrentPosition
-// llame nunca a exito NI a error en navegadores in-app tipo WhatsApp)
-// ═══════════════════════════════════════════════════════════════
-async function _reverseGeocode(lat, lon){
-  try{
-    const res=await _fetchConTimeout('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=json&accept-language=es', 6000);
-    const data=await res.json();
-    const a=data.address||{};
-    return a.city||a.town||a.village||a.suburb||data.display_name||'Tu ubicación';
-  }catch(e){ return 'Tu ubicación'; }
-}
+/* ── ubicación y búsqueda ── */
 function iniciarUbicacionActual(){
-  if(!navigator.geolocation){ document.getElementById('origen-texto').textContent='GPS no disponible en este navegador'; return; }
+  const t=$('origen-texto'), reintento=$('btn-reubicar');
+  const fallo=()=>{ t.textContent='Sin ubicación. Revisá el permiso de GPS.'; reintento.style.display=''; };
+  if(!navigator.geolocation){ fallo(); return; }
+  t.textContent='Buscando tu ubicación...'; reintento.style.display='none';
   let resuelto=false;
-  const vigia=setTimeout(()=>{ if(!resuelto){ resuelto=true; document.getElementById('origen-texto').textContent='No se pudo obtener tu ubicación — reintentá'; } }, 10000);
+  const vigia=setTimeout(()=>{ if(!resuelto){ resuelto=true; fallo(); } }, 15000);
   navigator.geolocation.getCurrentPosition(async pos=>{
     if(resuelto) return; resuelto=true; clearTimeout(vigia);
-    const {latitude:lat, longitude:lon}=pos.coords;
-    const nombre=await _reverseGeocode(lat,lon);
-    ORIGEN={lat,lon,nombre};
-    document.getElementById('origen-texto').textContent='Desde: '+nombre;
-  }, ()=>{
-    if(resuelto) return; resuelto=true; clearTimeout(vigia);
-    document.getElementById('origen-texto').textContent='No se pudo obtener tu ubicación — reintentá';
-  }, {enableHighAccuracy:true, timeout:12000});
+    const lat=pos.coords.latitude, lon=pos.coords.longitude, prec=pos.coords.accuracy;
+    ORIGEN={lat,lon,nombre:'Tu ubicación'};
+    const o=ORIGEN;
+    try{
+      const d=await pedirJSON('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=json&accept-language=es', 6000);
+      const a=d.address||{}; o.nombre=a.city||a.town||a.village||a.suburb||'Tu ubicación';
+    }catch(e){ /* queda "Tu ubicación": las coordenadas ya sirven */ }
+    t.textContent='Desde '+o.nombre+(prec?' (precisión '+Math.round(prec)+' m)':'');
+  }, ()=>{ if(resuelto) return; resuelto=true; clearTimeout(vigia); fallo(); }, {enableHighAccuracy:true, timeout:14000});
 }
-// Nominatim en vez de la geocoding de Open-Meteo: esta última solo conoce
-// nombres de localidades, no direcciones con calle y altura (ej. "Lago
-// Lolog 954") — Nominatim busca sobre datos de OpenStreetMap y sí resuelve
-// calles reales, con CORS habilitado (confirmado en vivo con curl).
-async function _buscarLugarGeocoding(query){
-  const url='https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(query)+'&format=jsonv2&addressdetails=1&limit=6&accept-language=es&countrycodes=ar';
-  const res=await _fetchConTimeout(url, 10000);
-  const data=await res.json();
-  return data.map(r=>{
-    const a=r.address||{};
-    const partes=[];
-    if(a.road) partes.push((a.house_number?a.house_number+' ':'')+a.road);
-    else if(r.name) partes.push(r.name);
-    const localidad=a.city||a.town||a.village||a.municipality||a.suburb||a.city_district;
-    if(localidad) partes.push(localidad);
-    if(a.state) partes.push(a.state);
-    return {nombre: partes.length ? partes.join(', ') : r.display_name, lat:+r.lat, lon:+r.lon};
-  });
-}
+let _resultados=[];
 async function buscarDestino(){
-  const q=(document.getElementById('destino-input').value||'').trim();
-  if(!q) return;
-  const card=document.getElementById('destino-resultados-card');
-  const el=document.getElementById('destino-resultados');
-  card.style.display='';
-  el.innerHTML='<div class="empty">Buscando...</div>';
+  const q=$('destino-input').value.trim(); if(!q) return;
+  const el=$('destino-resultados'); $('destino-resultados-card').style.display=''; el.innerHTML='<div class="vacio">Buscando...</div>';
   try{
-    const resultados=await _buscarLugarGeocoding(q);
-    _resultadosBusqueda=resultados;
-    el.innerHTML = resultados.length ? resultados.map((r,i)=>
-      '<div class="row-item" onclick="_elegirDestino('+i+')" style="cursor:pointer"><div class="row-icon">📍</div><div class="row-main"><div class="row-title">'+esc(r.nombre)+'</div></div></div>'
-    ).join('') : '<div class="empty">Sin resultados</div>';
-  }catch(e){ el.innerHTML='<div class="empty">No se pudo buscar — probá de nuevo</div>'; }
+    const data=await pedirJSON('https://nominatim.openstreetmap.org/search?q='+encodeURIComponent(q)+'&format=jsonv2&addressdetails=1&limit=8&accept-language=es&countrycodes=ar',10000);
+    _resultados=data.map(r=>{
+      const a=r.address||{}, p=[];
+      if(a.road) p.push(a.road+(a.house_number?' '+a.house_number:'')); else if(r.name) p.push(r.name);
+      const loc=a.city||a.town||a.village||a.municipality||a.suburb;
+      if(loc && loc!==p[0]) p.push(loc);
+      if(a.state) p.push(a.state);
+      return {nombre:p.join(', ')||r.display_name, lat:+r.lat, lon:+r.lon, sinAltura:/\d{2,}/.test(q)&&a.road&&!a.house_number};
+    });
+    el.innerHTML=_resultados.length ? _resultados.map((r,i)=>'<button class="fila" onclick="_elegirDestino('+i+')"><span class="crece">'+esc(corto(r.nombre))+'<small>'+esc(r.nombre.split(', ').slice(1).join(', '))+(r.sinAltura?' · sin la altura exacta, ubica la calle':'')+'</small></span>'+(ORIGEN?'<em>'+Math.round(Ruta.distKm([ORIGEN.lat,ORIGEN.lon],[r.lat,r.lon]))+' km</em>':'')+'</button>').join('') : '<div class="vacio">Sin resultados. Probá agregando la localidad.</div>';
+  }catch(e){ el.innerHTML='<div class="vacio">No se pudo buscar. Revisá la señal y probá de nuevo.</div>'; }
 }
 async function _elegirDestino(i){
-  const r=_resultadosBusqueda[i];
-  if(!r || !ORIGEN){ toast('⚠️ Esperá a que se detecte tu ubicación'); return; }
-  DESTINO=r;
-  _irAPantalla('preview');
-  document.getElementById('preview-titulo').textContent='Hacia '+r.nombre;
-  document.getElementById('preview-sub').textContent='Desde '+ORIGEN.nombre;
-  await _calcularYMostrarRuta();
+  if(!_resultados[i]) return;
+  if(!ORIGEN){ toast('Todavía no tengo tu ubicación'); return; }
+  DESTINO=_resultados[i]; RUTA=null;
+  _irAPantalla('preview'); await _calcularYMostrarRuta();
 }
 
-// ═══════════════════════════════════════════════════════════════
-// RUTEO REAL (OSRM, gratis sin clave — servidor de demostracion publico,
-// asi que es un solo viaje por vez, no para uso masivo)
-// ═══════════════════════════════════════════════════════════════
-async function _obtenerRuta(origen, destino){
-  const url='https://router.project-osrm.org/route/v1/driving/'+origen.lon+','+origen.lat+';'+destino.lon+','+destino.lat+'?overview=full&geometries=geojson&steps=true';
-  const res=await _fetchConTimeout(url, 20000);
-  const data=await res.json();
-  if(data.code!=='Ok' || !data.routes || !data.routes.length) throw new Error('Sin ruta');
-  const r=data.routes[0];
-  const coordenadas=r.geometry.coordinates.map(c=>[c[1],c[0]]); // a [lat,lon]
-  const pasos=r.legs[0].steps.map(s=>({
-    texto:_textoInstruccion(s),
-    icono:_iconoInstruccion(s.maneuver),
-    distanciaM:s.distance,
-    calle:s.name||'',
-    lat:s.maneuver.location[1], lon:s.maneuver.location[0]
-  }));
-  return {distanciaKm:r.distance/1000, duracionMin:r.duration/60, coordenadas, pasos};
-}
-const _MODIFICADOR_ES={
-  'uturn':'Dá la vuelta','sharp right':'Girá fuerte a la derecha','right':'Girá a la derecha',
-  'slight right':'Girá levemente a la derecha','straight':'Seguí derecho',
-  'slight left':'Girá levemente a la izquierda','left':'Girá a la izquierda','sharp left':'Girá fuerte a la izquierda'
-};
-function _textoInstruccion(step){
-  const m=step.maneuver, calle=step.name||'';
-  if(m.type==='depart') return 'Salís'+(calle?' por '+calle:'');
-  if(m.type==='arrive') return 'Llegaste a destino';
-  if(m.type==='roundabout'||m.type==='rotary') return 'Entrá a la rotonda'+(m.exit?', salida '+m.exit:'');
+/* ── ruteo (OSRM, con segundo servidor si el primero no contesta) ── */
+const _MOD={'uturn':'Dá la vuelta','sharp right':'Girá cerrado a la derecha','right':'Girá a la derecha','slight right':'Mantenete a la derecha','straight':'Seguí derecho','slight left':'Mantenete a la izquierda','left':'Girá a la izquierda','sharp left':'Girá cerrado a la izquierda'};
+function _textoPaso(s){
+  const m=s.maneuver, calle=s.name||(s.ref||'').split(';')[0];
+  if(m.type==='depart') return 'Salí'+(calle?' por '+calle:'');
+  if(m.type==='arrive') return 'Llegás a destino';
+  if(m.type==='roundabout'||m.type==='rotary') return 'En la rotonda'+(m.exit?', salida '+m.exit:'')+(calle?', '+calle:'');
   if(m.type==='merge') return 'Incorporate'+(calle?' a '+calle:'');
-  if(m.type==='fork') return 'En la bifurcación, seguí'+(calle?' hacia '+calle:'');
-  if(m.type==='continue'||m.type==='new name') return 'Continuá'+(calle?' por '+calle:'');
-  const mod=_MODIFICADOR_ES[m.modifier]||'Continuá';
-  return mod+(calle?' hacia '+calle:'');
+  if(m.type==='off ramp') return 'Tomá la salida'+(calle?' hacia '+calle:'');
+  if(m.type==='new name'||(m.type==='continue'&&m.modifier==='straight')) return 'Seguí'+(calle?' por '+calle:' derecho');
+  return (_MOD[m.modifier]||'Seguí')+(calle?(/derecho|Mantenete/.test(_MOD[m.modifier]||'Seguí')?' por ':' en ')+calle:'');
 }
-function _iconoInstruccion(m){
-  if(m.type==='depart') return '🚗';
-  if(m.type==='arrive') return '🏁';
-  if(m.type==='roundabout'||m.type==='rotary') return '🔄';
-  const mod=m.modifier||'';
-  if(mod.includes('left')) return '⬅️';
-  if(mod.includes('right')) return '➡️';
-  if(mod==='uturn') return '↩️';
-  return '⬆️';
+function _tipoIcono(tipo,mod){
+  if(tipo==='arrive') return 'fin';
+  if(tipo==='roundabout'||tipo==='rotary') return 'rotonda';
+  if(mod==='uturn') return 'vuelta';
+  if(/slight right/.test(mod)) return 'leveder'; if(/slight left/.test(mod)) return 'leveizq';
+  if(/right/.test(mod)) return 'der'; if(/left/.test(mod)) return 'izq';
+  return 'recto';
+}
+const _FLECHA={
+  recto:'<path d="M24 45V6M12 17 24 5l12 12"/>', der:'<path d="M14 45V21h24M28 11l11 10-11 10"/>', izq:'<path d="M34 45V21H10M20 11 9 21l11 10"/>',
+  leveder:'<path d="M17 45V29L35 11M21 10h15v15"/>', leveizq:'<path d="M31 45V29L13 11M27 10H12v15"/>',
+  vuelta:'<path d="M34 45V18a11 11 0 0 0-22 0v14M4 25l8 9 8-9"/>', rotonda:'<circle cx="24" cy="23" r="9"/><path d="M24 46V33M24 13V3M17 10l7-8 7 8"/>',
+  fin:'<path d="M12 45V6h26v20H12"/><path fill="#fff" stroke="none" d="M12 6h9v7h-9zM30 6h8v7h-8zM21 13h9v7h-9zM12 20h9v6h-9zM30 20h8v6h-8z"/>'
+};
+async function _obtenerRuta(origen,destino,rumboActual){
+  const q=origen.lon+','+origen.lat+';'+destino.lon+','+destino.lat+'?overview=full&geometries=geojson&steps=true'+(rumboActual!=null?'&bearings='+Math.round(rumboActual)+',60;':'');
+  let data=null;
+  for(const base of ['https://router.project-osrm.org/route/v1/driving/','https://routing.openstreetmap.de/routed-car/route/v1/driving/']){
+    try{ const d=await pedirJSON(base+q,20000); if(d.code==='Ok'&&d.routes.length){ data=d; break; } }catch(e){ /* sigue con el otro servidor */ }
+  }
+  if(!data) throw new Error('Sin ruta');
+  const r=data.routes[0];
+  const pasos=r.legs[0].steps.map(s=>({texto:_textoPaso(s), tipo:s.maneuver.type, mod:s.maneuver.modifier||'', calle:s.name||'', ref:s.ref||'', distanciaM:s.distance, duracionS:s.duration, lat:s.maneuver.location[1], lon:s.maneuver.location[0]}));
+  return {distanciaKm:r.distance/1000, duracionMin:r.duration/60, coordenadas:r.geometry.coordinates.map(c=>[c[1],c[0]]), pasos};
+}
+function _prepararRuta(){
+  TRAZA=Ruta.preparar(RUTA.coordenadas);
+  PASOS=Ruta.ubicarPasos(TRAZA,RUTA.pasos);
+}
+const _esManiobra=p=>!/^(depart|exit roundabout|exit rotary|notification)$/.test(p.tipo) && !(p.tipo==='new name'&&/straight/.test(p.mod));
+function _refPrincipal(){
+  const km={}; PASOS.forEach(p=>{ const m=/(RN|RP)\s*\d+/.exec(p.ref||''); if(m) km[m[0]]=(km[m[0]]||0)+(p.distanciaM||0); });
+  return Object.keys(km).sort((a,b)=>km[b]-km[a])[0]||'';
 }
 
-// ═══════════════════════════════════════════════════════════════
-// OVERPASS: combustible, radares fijos y tramos con mal estado reportado
-// a lo largo de la ruta real — no un bbox ancho (traeria cosas de otras
-// rutas), se decima la geometria cada ~5km y se consulta "around" de esos
-// puntos en tandas chicas y SECUENCIALES via GET (el servidor publico de
-// Overpass devuelve 406/429 con POST o con querys around muy largas — se
-// probo en vivo antes de construir esto, no es una suposicion).
-// ═══════════════════════════════════════════════════════════════
-function _decimarRuta(coordenadas, pasoKm){
-  if(!coordenadas.length) return [];
-  const out=[coordenadas[0]];
-  let acumulado=0;
-  for(let i=1;i<coordenadas.length;i++){
-    acumulado+=_distanciaKm(coordenadas[i-1][0],coordenadas[i-1][1],coordenadas[i][0],coordenadas[i][1]);
-    if(acumulado>=pasoKm){ out.push(coordenadas[i]); acumulado=0; }
-  }
-  out.push(coordenadas[coordenadas.length-1]);
-  return out;
-}
-function _chunkArray(arr, tam){
-  const out=[];
-  for(let i=0;i<arr.length;i+=tam) out.push(arr.slice(i,i+tam));
-  return out;
-}
-async function _consultarOverpassChunk(puntos, radioM){
-  const alrededor='around:'+radioM+','+puntos.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join(',');
-  const query='[out:json][timeout:25];(node["highway"="speed_camera"]('+alrededor+');node["amenity"="fuel"]('+alrededor+');way["highway"]["surface"~"unpaved|gravel|dirt|ground"]('+alrededor+');way["highway"]["smoothness"~"bad|very_bad|horrible|very_horrible"]('+alrededor+'););out center tags;';
-  const url='https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query);
-  const res=await _fetchConTimeout(url, 25000);
-  if(!res.ok) throw new Error('overpass '+res.status);
-  return res.json();
-}
-async function _buscarDatosRealesEnRuta(coordenadas){
-  const decimado=_decimarRuta(coordenadas, 5);
-  const chunks=_chunkArray(decimado, 30);
-  const radares=[], combustible=[], tramosMalos=[];
-  const vistos=new Set();
-  for(const chunk of chunks){
+/* ── OpenStreetMap: nafta, radares y ripio SOBRE la ruta ──
+   Dos servidores, y si un tramo no contesta se avisa: "no sé" no es "cero". */
+const _OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function _overpass(consulta){
+  for(const srv of _OVERPASS){
     try{
-      const data=await _consultarOverpassChunk(chunk, 2000);
-      (data.elements||[]).forEach(el=>{
-        const id=el.type+el.id;
-        if(vistos.has(id)) return;
-        vistos.add(id);
-        if(el.tags.highway==='speed_camera'){
-          radares.push({lat:el.lat, lon:el.lon, maxspeed:el.tags.maxspeed||null, ref:el.tags.ref||null});
-        } else if(el.tags.amenity==='fuel'){
-          combustible.push({lat:el.lat, lon:el.lon, nombre:el.tags.brand||el.tags.name||'Estación de servicio'});
-        } else if(el.tags.highway){
-          const centro = el.center || (el.lat!=null ? {lat:el.lat,lon:el.lon} : null);
-          if(centro) tramosMalos.push({lat:centro.lat, lon:centro.lon, motivo: el.tags.smoothness ? 'Reportado en mal estado' : 'Tramo de ripio/tierra', surface:el.tags.surface||null, smoothness:el.tags.smoothness||null});
-        }
-      });
-    }catch(e){ /* si un tramo de consulta falla, seguimos con el resto — mejor datos parciales que nada */ }
-    await new Promise(r=>setTimeout(r,600)); // respeta el uso justo del servidor publico, evita 429
+      const d=await pedirJSON(srv+'?data='+encodeURIComponent(consulta),30000);
+      if(d.remark) throw new Error(d.remark); // respuesta cortada por el servidor
+      return d.elements||[];
+    }catch(e){ await new Promise(r=>setTimeout(r,1200)); }
   }
-  return {radares, combustible, tramosMalos};
-}
-
-// ═══════════════════════════════════════════════════════════════
-// CLIMA REAL A LO LARGO DE LA RUTA (Open-Meteo, mismo criterio que
-// Frigurso Clima: umbrales propios sobre datos reales, no alerta oficial)
-// ═══════════════════════════════════════════════════════════════
-function _puntosDeMuestreo(coordenadas, cantidad){
-  if(coordenadas.length<=cantidad) return coordenadas;
-  const out=[];
-  for(let i=0;i<cantidad;i++){
-    const idx=Math.round(i*(coordenadas.length-1)/(cantidad-1));
-    out.push(coordenadas[idx]);
-  }
-  return out;
-}
-async function _climaEnPunto(lat, lon){
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,weather_code&timezone=auto';
-  const res=await _fetchConTimeout(url, 10000);
-  return res.json();
-}
-function _alertaClimaPunto(c){
-  if(!c || !c.current) return null;
-  const cu=c.current;
-  if((cu.wind_gusts_10m||0)>=70) return {nivel:'bad', texto:'Ráfagas fuertes de viento ('+Math.round(cu.wind_gusts_10m)+' km/h)'};
-  if((cu.wind_speed_10m||0)>=55) return {nivel:'warn', texto:'Viento fuerte ('+Math.round(cu.wind_speed_10m)+' km/h)'};
-  if([95,96,99].includes(cu.weather_code)) return {nivel:'bad', texto:'Tormenta'};
-  if(cu.temperature_2m<=0) return {nivel:'warn', texto:'Riesgo de hielo ('+Math.round(cu.temperature_2m)+'°)'};
-  if([71,73,75,77,85,86].includes(cu.weather_code)) return {nivel:'warn', texto:'Nieve'};
   return null;
 }
-// temperatura simple (en número) de dónde salís y a dónde vas — separado
-// de las alertas a lo largo de la ruta, para responder directo "¿cuántos
-// grados hace en destino?"
-async function _mostrarTemperaturasOrigenDestino(){
-  const cont=document.getElementById('temp-origen-destino');
-  cont.style.display='';
-  document.getElementById('temp-origen-lbl').textContent=(ORIGEN.nombre||'Origen').split(',')[0];
-  document.getElementById('temp-destino-lbl').textContent=(DESTINO.nombre||'Destino').split(',')[0];
-  document.getElementById('temp-origen').textContent='—';
-  document.getElementById('temp-destino').textContent='—';
-  try{
-    const [co, cd]=await Promise.all([_climaEnPunto(ORIGEN.lat,ORIGEN.lon), _climaEnPunto(DESTINO.lat,DESTINO.lon)]);
-    if(co && co.current) document.getElementById('temp-origen').textContent=Math.round(co.current.temperature_2m)+'°';
-    if(cd && cd.current) document.getElementById('temp-destino').textContent=Math.round(cd.current.temperature_2m)+'°';
-  }catch(e){ /* si falla, quedan los guiones */ }
+// estaciones y radares de todo el país viajan con la app: no dependen de un servidor saturado
+let _pais=null, FECHA_PAIS='';
+function _cargarPais(){
+  if(!_pais) _pais=pedirJSON('datos/argentina.json',30000).then(d=>{ FECHA_PAIS=d.fecha.split('-').reverse().join('/'); return d; }).catch(e=>{ _pais=null; throw e; });
+  return _pais;
 }
-async function _climaALoLargoDeLaRuta(coordenadas){
-  const puntos=_puntosDeMuestreo(coordenadas, 6);
-  const alertas=[];
-  for(const p of puntos){
-    try{
-      const c=await _climaEnPunto(p[0], p[1]);
-      const a=_alertaClimaPunto(c);
-      if(a) alertas.push(a);
-    }catch(e){ /* si falla un punto puntual, seguimos con el resto */ }
+async function _naftaYRadares(traza){
+  const d=await _cargarPais();
+  return {
+    nafta:Ruta.sobreRuta(traza,d.nafta,350).map(x=>({km:x.km,lat:x.punto[0],lon:x.punto[1],nombre:x.punto[2]})),
+    radares:Ruta.sobreRuta(traza,d.radares,40).map(x=>({km:x.km,lat:x.punto[0],lon:x.punto[1],maxspeed:x.punto[2]||null}))
+  };
+}
+async function _buscarRipio(traza,pedido){
+  const pts=Ruta.simplificar(traza.coords,250), tandas=[];
+  for(let i=0;i<pts.length-1;i+=29) tandas.push(pts.slice(i,i+30)); // se solapan un punto: sin huecos entre tandas
+  const ripio=[], vistos=new Set(); let fallidas=0;
+  for(let n=0;n<tandas.length;n++){
+    if(pedido!==_pedidoRuta) return null;
+    const a='(around:600,'+tandas[n].map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join(',')+')';
+    const els=await _overpass('[out:json][timeout:25];(way["highway"]["surface"~"^(unpaved|gravel|dirt|ground|fine_gravel|compacted)$"]'+a+';way["highway"]["smoothness"~"^(bad|very_bad|horrible|very_horrible)$"]'+a+';);out tags geom;');
+    if(els===null){
+      fallidas++;
+      if(fallidas===2&&n===1) return {ripio:[],estado:'sin'}; // servidor caído: no hacer esperar por cada tramo
+      continue;
+    }
+    for(const el of els){
+      if(vistos.has(el.id)||!el.geometry) continue; vistos.add(el.id);
+      const sobre=el.geometry.map(g=>Ruta.proyectar(traza,[g.lat,g.lon])).filter(p=>p.fueraM<=25);
+      if(sobre.length<2) continue; // calle de tierra que solo cruza o corre al lado
+      const kms=sobre.map(p=>p.km), ini=Math.min(...kms), fin=Math.max(...kms);
+      if(fin-ini<0.1) continue;
+      const c=Ruta.puntoEnKm(traza,ini);
+      ripio.push({km:ini,kmFin:fin,lat:c[0],lon:c[1],motivo:/bad|horrible/.test((el.tags||{}).smoothness||'')?'Calzada en mal estado':'Ripio o tierra'});
+    }
+    $('preview-hoja').dataset.avance=Math.round((n+1)/tandas.length*100);
+    _renderHoja();
+    await new Promise(r=>setTimeout(r,500));
   }
-  return alertas;
+  // une tramos contiguos (OSM los parte en muchos pedazos)
+  const unidos=[];
+  for(const t of ripio.sort((a,b)=>a.km-b.km)){ const u=unidos[unidos.length-1]; if(u&&u.motivo===t.motivo&&t.km-u.kmFin<0.3) u.kmFin=Math.max(u.kmFin,t.kmFin); else unidos.push(t); }
+  return {ripio:unidos, estado: fallidas===0?'completo':fallidas===tandas.length?'sin':'parcial'};
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ESTADO OFICIAL DE LA RUTA — no existe en Argentina una fuente gratuita
-// con API/CORS habilitado para cortes de ruta en tiempo real (se probó
-// en vivo: dpvneuquen.gov.ar, vialidad.rionegro.gov.ar y ruta0.com no
-// mandan Access-Control-Allow-Origin, así que un fetch desde el celular
-// no puede leer esas páginas sin un servidor propio en el medio). Por
-// eso esto NO inventa una conexión automática: da acceso directo a las
-// fuentes oficiales reales y deja marcar a mano lo que dicen, igual que
-// ya se hace con los reportes propios de pozos.
-// ═══════════════════════════════════════════════════════════════
+/* ── clima a la hora estimada de paso (Open-Meteo, pronóstico por hora) ── */
+async function _climaDeLaRuta(){
+  const n=Math.max(2,Math.min(12,Math.round(TRAZA.total/50)+1));
+  const kms=Array.from({length:n},(_,i)=>TRAZA.total*i/(n-1));
+  const pts=kms.map(k=>Ruta.puntoEnKm(TRAZA,k));
+  const d=await pedirJSON('https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')+'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')+'&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,weather_code&forecast_days=3&timeformat=unixtime',15000);
+  const lista=Array.isArray(d)?d:[d];
+  return lista.map((x,i)=>{
+    const cuando=Date.now()+(RUTA.duracionMin-Ruta.minutosRestantes(PASOS,kms[i],TRAZA.total,RUTA.duracionMin))*60000;
+    const h=x.hourly; let j=0; while(j<h.time.length-1 && h.time[j+1]*1000<=cuando+1800000) j++;
+    const c={km:kms[i],cuando,t:h.temperature_2m[j],viento:h.wind_speed_10m[j],rafaga:h.wind_gusts_10m[j],code:h.weather_code[j]};
+    c.alerta=_alertaClima(c); return c;
+  });
+}
+function _alertaClima(c){
+  if(c.rafaga>=70) return {nivel:'bad',texto:'Ráfagas de '+Math.round(c.rafaga)+' km/h'};
+  if([95,96,99].includes(c.code)) return {nivel:'bad',texto:'Tormenta'};
+  if([56,57,66,67].includes(c.code)) return {nivel:'bad',texto:'Lluvia helada'};
+  if([71,73,75,77,85,86].includes(c.code)) return {nivel:'warn',texto:'Nieve'};
+  if(c.t<=1) return {nivel:'warn',texto:'Riesgo de hielo ('+Math.round(c.t)+'°)'};
+  if(c.viento>=55) return {nivel:'warn',texto:'Viento de '+Math.round(c.viento)+' km/h'};
+  if([45,48].includes(c.code)) return {nivel:'warn',texto:'Niebla'};
+  return null;
+}
+async function _aire(lat,lon){
+  const d=await pedirJSON('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&current=us_aqi,pm2_5,pm10',10000);
+  const c=d.current; if(c.us_aqi==null) throw new Error('sin dato');
+  const v=c.us_aqi, nivel=v<=50?'buena':v<=100?'moderada':v<=150?'mala para grupos sensibles':'mala';
+  return {titulo:'Aire '+nivel+' (índice '+Math.round(v)+')', detalle:'PM2,5 '+num(c.pm2_5,0)+' · PM10 '+num(c.pm10,0)+' µg/m³. Modelo regional, no un sensor local.'};
+}
+
+/* ── estado oficial marcado a mano ── */
 const _FUENTES_OFICIALES=[
-  {nombre:'Vialidad Neuquén — Operativo Invierno', url:'https://www.dpvneuquen.gov.ar/category/operativo-nieve/'},
+  {nombre:'Vialidad Neuquén, operativo invierno', url:'https://www.dpvneuquen.gov.ar/category/operativo-nieve/'},
   {nombre:'Vialidad Rionegrina', url:'https://vialidad.rionegro.gov.ar/'},
-  {nombre:'Ruta0 — reportes de viajeros', url:'https://www.ruta0.com/estado-de-rutas/'},
-  {nombre:'📞 Vialidad Neuquén: 2942 572138', url:'tel:2942572138'}
+  {nombre:'Ruta0, reportes de viajeros', url:'https://www.ruta0.com/estado-de-rutas/'},
+  {nombre:'Llamar a Vialidad Neuquén: 2942 572138', url:'tel:2942572138'}
 ];
-let ESTADO_OFICIAL_RUTA=null, ESTADO_OFICIAL_TS=null; // 'habilitada' | 'precaucion' | 'cortada'
-function _renderFuentesOficiales(){
-  const el=document.getElementById('preview-fuentes-oficiales');
-  if(!el) return;
-  el.innerHTML=_FUENTES_OFICIALES.map(f=>
-    '<a href="'+f.url+'" target="_blank" rel="noopener" class="pill" style="text-decoration:none;margin:0 6px 6px 0">'+esc(f.nombre)+' ↗</a>'
-  ).join('');
-}
-function marcarEstadoOficial(estado){
-  ESTADO_OFICIAL_RUTA=estado; ESTADO_OFICIAL_TS=Date.now();
-  _renderEstadoOficial();
-  _renderRecomendacion();
-}
+const _OFICIAL={habilitada:'Habilitada',precaucion:'Con precaución',cortada:'Cortada'};
+let ESTADO_OFICIAL_RUTA=null, ESTADO_OFICIAL_TS=null;
+function marcarEstadoOficial(e){ ESTADO_OFICIAL_RUTA=e; ESTADO_OFICIAL_TS=Date.now(); _renderEstadoOficial(); _renderRecomendacion(); }
 function _renderEstadoOficial(){
-  const el=document.getElementById('preview-estado-oficial-botones');
-  if(!el) return;
-  const opciones=[['habilitada','✅ Habilitada','ok'],['precaucion','⚠️ Con precaución','warn'],['cortada','🛑 Cortada','bad']];
-  el.innerHTML=opciones.map(([v,txt,nivel])=>
-    '<button class="pill '+(ESTADO_OFICIAL_RUTA===v?nivel:'')+'" style="cursor:pointer;border:1px solid var(--border);margin:3px 4px 0 0" onclick="marcarEstadoOficial(\''+v+'\')">'+txt+'</button>'
-  ).join('');
-  const estadoTxt=document.getElementById('preview-estado-oficial-actual');
-  if(estadoTxt){
-    estadoTxt.textContent = ESTADO_OFICIAL_RUTA ? 'Marcaste: '+({habilitada:'✅ Habilitada',precaucion:'⚠️ Con precaución',cortada:'🛑 Cortada'})[ESTADO_OFICIAL_RUTA]+' — hace '+Math.round((Date.now()-ESTADO_OFICIAL_TS)/60000)+' min' : 'Todavía no marcaste nada — mirá una fuente oficial y marcá acá lo que dice';
-  }
+  $('preview-fuentes-oficiales').innerHTML=_FUENTES_OFICIALES.map(f=>'<a class="chip" href="'+f.url+'" target="_blank" rel="noopener">'+esc(f.nombre)+'</a>').join('');
+  $('preview-estado-oficial-botones').innerHTML=Object.keys(_OFICIAL).map(k=>'<button class="chip'+(ESTADO_OFICIAL_RUTA===k?' on':'')+'" onclick="marcarEstadoOficial(\''+k+'\')">'+_OFICIAL[k]+'</button>').join('');
+  $('preview-estado-oficial-actual').textContent=ESTADO_OFICIAL_RUTA?'Marcaste "'+_OFICIAL[ESTADO_OFICIAL_RUTA]+'" a las '+hora(ESTADO_OFICIAL_TS):'Sin marcar.';
 }
+let ESTADO_CLIMA='cargando';
 function _evaluarRiesgoRuta(){
-  const razones=[];
-  let nivel='ok';
-  if(ESTADO_OFICIAL_RUTA==='cortada'){ nivel='bad'; razones.push('Marcaste la ruta como cortada según la fuente oficial'); }
-  if(ALERTAS_CLIMA_RUTA.some(a=>a.nivel==='bad')){ nivel='bad'; }
-  if(nivel!=='bad' && ESTADO_OFICIAL_RUTA==='precaucion'){ nivel='warn'; razones.push('Marcaste la ruta con precaución según la fuente oficial'); }
-  if(nivel!=='bad' && ALERTAS_CLIMA_RUTA.some(a=>a.nivel==='warn')){ if(nivel==='ok') nivel='warn'; }
-  ALERTAS_CLIMA_RUTA.forEach(a=>razones.push(a.texto));
-  if(TRAMOS_MALOS_RUTA.length>3){ if(nivel==='ok') nivel='warn'; razones.push(TRAMOS_MALOS_RUTA.length+' tramos de ripio/mal estado reportados en el camino'); }
-  return {nivel, razones};
+  const razones=[]; let peor=0;
+  const subir=(n,t)=>{ peor=Math.max(peor,n); razones.push(t); };
+  if(ESTADO_OFICIAL_RUTA==='cortada') subir(2,'Marcaste la ruta como cortada');
+  if(ESTADO_OFICIAL_RUTA==='precaucion') subir(1,'Marcaste la ruta con precaución');
+  CLIMA_RUTA.filter(c=>c.alerta).forEach(c=>subir(c.alerta.nivel==='bad'?2:1, c.alerta.texto+' en el km '+Math.round(c.km)+' hacia las '+hora(c.cuando)));
+  const kmRipio=TRAMOS_MALOS_RUTA.reduce((s,t)=>s+((t.kmFin||t.km)-t.km),0);
+  if(kmRipio>=1) subir(1,Math.round(kmRipio)+' km de ripio o calzada mala según OpenStreetMap');
+  let nivel=['ok','warn','bad'][peor];
+  if(nivel==='ok' && (ESTADO_CLIMA!=='completo'||ESTADO_DATOS!=='completo')) nivel='espera';
+  return {nivel,razones};
 }
 function _renderRecomendacion(){
-  const card=document.getElementById('preview-recomendacion-card');
-  const el=document.getElementById('preview-recomendacion-texto');
-  if(!card||!el) return;
-  const {nivel, razones}=_evaluarRiesgoRuta();
-  card.className='card';
-  const textos={
-    bad:'🛑 No parece un buen momento para este viaje.',
-    warn:'⚠️ Se puede viajar, pero con precaución.',
-    ok:'✅ Sin alertas — condiciones normales para viajar.'
-  };
-  el.innerHTML='<div class="pill '+nivel+'" style="margin-bottom:8px">'+textos[nivel]+'</div>'+
-    (razones.length ? '<div style="font-size:13px;color:var(--text2);line-height:1.5">'+razones.map(r=>'• '+esc(r)).join('<br>')+'</div>' : '')+
-    '<div style="font-size:11px;color:var(--text3);margin-top:8px">Esto combina clima real y ripio/mal estado de OpenStreetMap con lo que hayas marcado vos de la fuente oficial. No reemplaza chequear Vialidad antes de salir, sobre todo en cordillera.</div>';
+  const {nivel,razones}=_evaluarRiesgoRuta();
+  const falta=ESTADO_CLIMA==='cargando'||ESTADO_DATOS==='cargando';
+  const titulo={ok:'Sin alertas en clima ni calzada',warn:'Se puede viajar con precaución',bad:'No conviene salir ahora',espera:falta?'Revisando la ruta...':'No pude revisar todo: sin alertas en lo que sí respondió'}[nivel];
+  $('preview-recomendacion-texto').innerHTML='<div class="estado '+nivel+'">'+titulo+'</div>'+(razones.length?'<ul class="razones">'+razones.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+'<p class="nota">No reemplaza consultar a Vialidad, sobre todo en cordillera.</p>';
 }
 
-// ═══════════════════════════════════════════════════════════════
-// PANTALLA PREVIEW: calcular ruta, dibujar mapa, buscar datos reales
-// ═══════════════════════════════════════════════════════════════
-let _mapaPreview=null, _capaPreviewActiva=null, _capaPreviewTipo='satelite';
+/* ── vista previa ── */
+function _filaMojon(m,i){ return '<div class="mj" style="--n:'+Math.min(i,20)+'"><div class="km">'+Math.round(m.km)+'</div><div class="as"></div><div class="tx">'+esc(m.t)+'<small>'+esc(m.s||'')+'</small></div><div class="ic">'+ic(m.i)+'</div></div>'; }
+function _renderHoja(datos){
+  const el=$('preview-hoja');
+  if(ESTADO_PAIS==='cargando'){ el.innerHTML='<div class="vacio">Buscando nafta y radares sobre la ruta...</div>'; return; }
+  const f=[{km:0,t:corto(ORIGEN.nombre),s:'Salida',i:'salida'}];
+  const grupos=[];
+  COMBUSTIBLE_RUTA.forEach(c=>{ const g=grupos[grupos.length-1]; if(g&&c.km-g.km<3){ if(!g.n.includes(c.nombre)) g.n.push(c.nombre); } else grupos.push({km:c.km,n:[c.nombre]}); });
+  grupos.forEach(g=>f.push({km:g.km,t:g.n.join(', '),s:'Nafta sobre la ruta',i:'nafta'}));
+  const radares=[];
+  RADARES_RUTA.forEach(r=>{ const g=radares[radares.length-1]; if(g&&r.km-g.km<1.5){ g.n++; if(r.maxspeed) g.max.add(r.maxspeed); } else radares.push({km:r.km,n:1,max:new Set(r.maxspeed?[r.maxspeed]:[])}); });
+  radares.forEach(g=>f.push({km:g.km,t:g.n>1?g.n+' radares fijos':'Radar fijo',s:g.max.size?'Máxima '+[...g.max].join(' / ')+' km/h':'Sin máxima cargada',i:'radar'}));
+  TRAMOS_MALOS_RUTA.forEach(t=>f.push({km:t.km,t:t.motivo,s:kmTxt(Math.max(0.1,t.kmFin-t.km))+' de largo',i:'ripio'}));
+  REPORTES_PROPIOS_RUTA.forEach(r=>f.push({km:r.km,t:'Pozo que marcaste',s:'Guardado en este celular',i:'pozo'}));
+  f.push({km:TRAZA.total,t:corto(DESTINO.nombre),s:'Destino',i:'fin'});
+  f.sort((a,b)=>a.km-b.km);
+  const caja=(t,boton)=>'<div class="estado warn" style="margin-bottom:10px">'+t+(boton?'<button class="btn" onclick="cargarDatosDeRuta()">Reintentar</button>':'')+'</div>';
+  let aviso='';
+  if(ESTADO_PAIS==='sin') aviso+=caja('No pude leer la lista de estaciones y radares.',true);
+  if(ESTADO_DATOS==='cargando') aviso+='<div class="vacio">Revisando ripio en vivo... '+(el.dataset.avance||0)+'%</div>';
+  else if(ESTADO_DATOS!=='completo') aviso+=caja(ESTADO_DATOS==='sin'?'El servidor de ripio no respondió: no sé cómo está la calzada.':'Un tramo no respondió: puede faltar ripio en la lista.',true);
+  el.innerHTML=aviso+f.map(_filaMojon).join('')+(FECHA_PAIS?'<p class="nota">Estaciones y radares de OpenStreetMap al '+FECHA_PAIS+'.</p>':'');
+}
+function _renderNaftaPreview(){
+  const el=$('preview-nafta');
+  if(ESTADO_PAIS!=='completo'){ el.innerHTML=''; return; }
+  const h=Ruta.huecosDeNafta(COMBUSTIBLE_RUTA.map(c=>c.km),TRAZA.total)[0];
+  const sinDestino=h.hasta>=TRAZA.total-0.01;
+  el.innerHTML='<div class="servicio">'+ic('nafta')+'<div class="crece">'+(COMBUSTIBLE_RUTA.length?'Tramo más largo sin nafta':'Sin estaciones cargadas en la ruta')+'<small>Del km '+Math.round(h.desde)+(sinDestino?' hasta el destino':' al '+Math.round(h.hasta))+'. Según OpenStreetMap, puede faltar alguna.</small></div><em>'+Math.round(h.km)+' km</em></div>';
+}
+function _renderClima(){
+  const el=$('preview-clima');
+  if(ESTADO_CLIMA==='cargando'){ el.innerHTML='<div class="vacio">Consultando el pronóstico...</div>'; return; }
+  if(ESTADO_CLIMA==='sin'){ el.innerHTML='<div class="vacio">El pronóstico no respondió.</div>'; return; }
+  el.innerHTML=CLIMA_RUTA.map(c=>'<div class="fila"><span class="crece">Km '+Math.round(c.km)+' a las '+hora(c.cuando)+'<small>'+(c.alerta?esc(c.alerta.texto)+' · ':'')+'Viento '+Math.round(c.viento)+', ráfagas '+Math.round(c.rafaga)+' km/h</small></span><em>'+Math.round(c.t)+'°</em></div>').join('');
+}
+async function _renderDestino(pedido){
+  const el=$('preview-destino');
+  const sv='<a class="chip" target="_blank" rel="noopener" href="'+_urlStreetView(DESTINO.lat,DESTINO.lon)+'">Ver el destino en Street View ↗</a>';
+  el.innerHTML=sv;
+  try{ const a=await _aire(DESTINO.lat,DESTINO.lon); if(pedido===_pedidoRuta) el.innerHTML='<div class="fila"><span class="crece">'+esc(a.titulo)+'<small>'+esc(a.detalle)+'</small></span></div><div style="margin-top:10px">'+sv+'</div>'; }
+  catch(e){ if(pedido===_pedidoRuta) el.innerHTML='<p class="nota" style="margin:0 0 10px">La calidad del aire no respondió.</p>'+sv; }
+}
 async function _calcularYMostrarRuta(){
-  document.getElementById('btn-iniciar-viaje').disabled=true;
-  document.getElementById('resumen-distancia').textContent='—';
-  document.getElementById('resumen-duracion').textContent='—';
-  document.getElementById('resumen-llegada').textContent='—';
-  document.getElementById('preview-datos-ruta').innerHTML='<div class="empty">Calculando la ruta real...</div>';
-  document.getElementById('preview-clima-card').style.display='none';
-  document.getElementById('temp-origen-destino').style.display='none';
-  ESTADO_OFICIAL_RUTA=null; ESTADO_OFICIAL_TS=null;
-  ALERTAS_CLIMA_RUTA=[];
-  _renderFuentesOficiales();
-  _renderEstadoOficial();
-  _renderRecomendacion();
-  _mostrarTemperaturasOrigenDestino();
+  const pedido=++_pedidoRuta;
+  $('preview-titulo').textContent=corto(DESTINO.nombre);
+  $('preview-sub').textContent='Desde '+corto(ORIGEN.nombre);
+  $('preview-escudo').innerHTML='';
+  $('btn-iniciar-viaje').disabled=true;
+  ['resumen-distancia','resumen-duracion','resumen-llegada'].forEach(i=>$(i).textContent='—');
+  ESTADO_OFICIAL_RUTA=null; CLIMA_RUTA=[]; COMBUSTIBLE_RUTA=[]; RADARES_RUTA=[]; TRAMOS_MALOS_RUTA=[]; REPORTES_PROPIOS_RUTA=[];
+  ESTADO_PAIS='cargando'; ESTADO_DATOS='cargando'; ESTADO_CLIMA='cargando'; $('preview-hoja').dataset.avance=0;
+  $('preview-nafta').innerHTML=''; $('preview-hoja').innerHTML='<div class="vacio">Calculando la ruta...</div>';
+  _renderEstadoOficial(); _renderRecomendacion(); _renderClima(); _renderDestino(pedido);
+  try{ const r=await _obtenerRuta(ORIGEN,DESTINO); if(pedido!==_pedidoRuta) return; RUTA=r; }
+  catch(e){ if(pedido===_pedidoRuta){ $('preview-hoja').innerHTML='<div class="vacio">No se pudo calcular la ruta.</div><button class="btn" onclick="_calcularYMostrarRuta()">Reintentar</button>'; } return; }
+  _prepararRuta();
+  $('preview-escudo').innerHTML=escudo(_refPrincipal());
+  $('resumen-distancia').textContent=Math.round(RUTA.distanciaKm)+' km';
+  $('resumen-duracion').textContent=duracion(RUTA.duracionMin);
+  $('resumen-llegada').textContent=hora(Date.now()+RUTA.duracionMin*60000);
+  $('btn-iniciar-viaje').disabled=false;
+  _dibujarMapaPreview().catch(()=>toast('No se pudo cargar el mapa'));
+  _climaDeLaRuta().then(c=>{ if(pedido!==_pedidoRuta) return; CLIMA_RUTA=c; ESTADO_CLIMA='completo'; _renderClima(); _renderRecomendacion(); })
+    .catch(()=>{ if(pedido!==_pedidoRuta) return; ESTADO_CLIMA='sin'; _renderClima(); _renderRecomendacion(); });
+  await cargarDatosDeRuta();
+}
+async function cargarDatosDeRuta(){
+  const pedido=_pedidoRuta, traza=TRAZA;
+  const pintar=()=>{ _renderHoja(); _renderNaftaPreview(); _renderRecomendacion(); _marcarPois('preview'); _marcarPois('nav'); if(_pantallaActual==='nav') _guardarViajeEnCurso(); };
+  ESTADO_DATOS='cargando'; REPORTES_PROPIOS_RUTA=_reportesPropiosEnRuta(); pintar();
   try{
-    RUTA=await _obtenerRuta(ORIGEN, DESTINO);
-  }catch(e){
-    document.getElementById('preview-datos-ruta').innerHTML='<div class="empty">No se pudo calcular la ruta — probá de nuevo en un momento</div>';
-    toast('⚠️ No se pudo calcular la ruta');
-    return;
+    const p=await _naftaYRadares(traza);
+    if(pedido!==_pedidoRuta||traza!==TRAZA) return;
+    COMBUSTIBLE_RUTA=p.nafta; RADARES_RUTA=p.radares; ESTADO_PAIS='completo';
+  }catch(e){ if(pedido!==_pedidoRuta) return; ESTADO_PAIS='sin'; }
+  pintar();
+  const d=await _buscarRipio(traza,pedido);
+  if(!d || pedido!==_pedidoRuta || traza!==TRAZA) return;
+  TRAMOS_MALOS_RUTA=d.ripio; ESTADO_DATOS=d.estado; pintar();
+}
+function volverABuscar(){ history.back(); }
+
+/* ── mapa (MapLibre): estándar, satélite, relieve, edificios, tráfico, paradas ── */
+let _libre=null;
+function _cargarMapLibre(){
+  if(_libre) return _libre;
+  _libre=new Promise((ok,mal)=>{
+    const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
+    const s=document.createElement('script'); s.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    s.onload=ok; s.onerror=()=>{ _libre=null; s.remove(); mal(new Error('sin mapa')); }; document.head.appendChild(s);
+  });
+  return _libre;
+}
+const _ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const _raster=(u,a,max)=>({type:'raster',tiles:[u],tileSize:256,attribution:a,maxzoom:max||18});
+let _estiloVector=null;
+async function _estilo(){
+  if(!_estiloVector){ try{ _estiloVector=await pedirJSON('https://tiles.openfreemap.org/styles/liberty',9000); }catch(e){ /* sin mapa de calles vectorial: se usa el raster de OSM */ } }
+  return _estiloVector?JSON.parse(JSON.stringify(_estiloVector)):{version:8,sources:{osm:_raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png','© OpenStreetMap',19)},layers:[{id:'osm',type:'raster',source:'osm'}]};
+}
+const _leer=(k,d)=>{ try{ return localStorage.getItem(k)||d; }catch(e){ return d; } };
+let _base=_leer('sat_capa','sat'), _edificios=false, _trafico=false, _colectivos=false, _paradas=[];
+const _mapas={preview:null, nav:null};
+let _hojaDe='preview';
+async function _crearMapa(donde,opciones){
+  await _cargarMapLibre();
+  const style=await _estilo();
+  if(_mapas[donde]){ _mapas[donde].m.remove(); _mapas[donde]=null; }
+  const m=new maplibregl.Map(Object.assign({container:'mapa-'+donde,style,attributionControl:false,maxPitch:70},opciones));
+  m.addControl(new maplibregl.AttributionControl({compact:true}),donde==='nav'?'bottom-left':'top-left');
+  const reg={m,pois:[],bus:[]};
+  const plegar=()=>m.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  m.once('idle',plegar);
+  await new Promise(r=>m.once('style.load',r));
+  plegar();
+  m.addSource('sat',_raster(_ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}','Esri World Imagery',17));
+  m.addSource('topo',_raster(_ESRI+'World_Topo_Map/MapServer/tile/{z}/{y}/{x}','Esri Topo'));
+  m.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Terrain Tiles'});
+  m.addLayer({id:'sat',type:'raster',source:'sat'}); m.addLayer({id:'topo',type:'raster',source:'topo'});
+  m.addLayer({id:'sombra',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':0.5}});
+  m.addSource('ruta',{type:'geojson',data:_geoRuta()});
+  const linea=(id,color,ancho)=>m.addLayer({id,type:'line',source:'ruta',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':ancho}});
+  linea('ruta-borde','#fff',donde==='nav'?15:9); linea('ruta','#1668e3',donde==='nav'?10:5);
+  _mapas[donde]=reg; _aplicarCapas(donde);
+  return reg;
+}
+const _geoRuta=()=>({type:'Feature',geometry:{type:'LineString',coordinates:RUTA.coordenadas.map(p=>[p[1],p[0]])}});
+function _aplicarCapas(donde){
+  const r=_mapas[donde]; if(!r) return; const m=r.m;
+  const ver=(id,v)=>{ if(m.getLayer(id)) m.setLayoutProperty(id,'visibility',v?'visible':'none'); };
+  ver('sat',_base==='sat'); ver('topo',_base==='rel'); ver('sombra',_base==='rel');
+  m.setTerrain(_base==='rel'?{source:'dem',exaggeration:1.4}:null);
+  const clave=_leer('sat_tomtom_key','');
+  if(_trafico && clave && !m.getSource('trafico')){
+    m.addSource('trafico',_raster('https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key='+encodeURIComponent(clave),'Tráfico © TomTom',20));
+    m.addLayer({id:'trafico',type:'raster',source:'trafico'});
+    m.on('error',e=>{ if(e.sourceId==='trafico'&&_trafico){ _trafico=false; _aplicarCapas(donde); toast('TomTom rechazó el pedido: revisá la clave'); } });
   }
-  document.getElementById('resumen-distancia').textContent=Math.round(RUTA.distanciaKm)+' km';
-  const horas=Math.floor(RUTA.duracionMin/60), mins=Math.round(RUTA.duracionMin%60);
-  document.getElementById('resumen-duracion').textContent=(horas?horas+'h ':'')+mins+'m';
-  const llegada=new Date(Date.now()+RUTA.duracionMin*60000);
-  document.getElementById('resumen-llegada').textContent=String(llegada.getHours()).padStart(2,'0')+':'+String(llegada.getMinutes()).padStart(2,'0');
-
-  await _dibujarMapaPreview();
-  document.getElementById('btn-iniciar-viaje').disabled=false;
-
-  document.getElementById('preview-datos-ruta').innerHTML='<div class="empty">Buscando combustible, radares y estado de la ruta (puede tardar unos segundos)...</div>';
-  const datos=await _buscarDatosRealesEnRuta(RUTA.coordenadas);
-  RADARES_RUTA=datos.radares; COMBUSTIBLE_RUTA=datos.combustible; TRAMOS_MALOS_RUTA=datos.tramosMalos;
-  REPORTES_PROPIOS_RUTA=_reportesPropiosEnRuta(RUTA.coordenadas, 2);
-  _renderDatosRuta();
-  _dibujarMarcadoresPreview();
-  _renderRecomendacion();
-
-  ALERTAS_CLIMA_RUTA=await _climaALoLargoDeLaRuta(RUTA.coordenadas);
-  _renderClimaRuta();
-  _renderRecomendacion();
+  ver('trafico',_trafico);
+  m.getStyle().layers.filter(l=>l.type==='fill-extrusion').forEach(l=>{ ver(l.id,_edificios); if(_edificios) m.moveLayer(l.id); });
 }
-function _renderDatosRuta(){
-  const el=document.getElementById('preview-datos-ruta');
-  el.innerHTML=
-    '<div class="row-item"><div class="row-icon" style="background:rgba(61,220,132,.15)">⛽</div><div class="row-main"><div class="row-title">'+COMBUSTIBLE_RUTA.length+' estaciones de servicio</div><div class="row-sub">En el camino (OpenStreetMap)</div></div></div>'+
-    '<div class="row-item"><div class="row-icon" style="background:rgba(246,106,106,.15)">📷</div><div class="row-main"><div class="row-title">'+RADARES_RUTA.length+' radares fijos</div><div class="row-sub">Cámaras conocidas — no incluye móviles</div></div></div>'+
-    '<div class="row-item"><div class="row-icon" style="background:rgba(245,184,61,.15)">🕳️</div><div class="row-main"><div class="row-title">'+TRAMOS_MALOS_RUTA.length+' tramos de ripio/mal estado</div><div class="row-sub">Reportado en OpenStreetMap, cobertura parcial</div></div></div>'+
-    (REPORTES_PROPIOS_RUTA.length ? '<div class="row-item"><div class="row-icon" style="background:rgba(168,85,247,.18)">🕳️</div><div class="row-main"><div class="row-title">'+REPORTES_PROPIOS_RUTA.length+' reportados por vos</div><div class="row-sub">Guardados en este celular en un viaje anterior</div></div></div>' : '');
+function _marcador(r,lat,lon,clase,icono,texto){
+  const el=document.createElement('button'); el.className='poi '+clase; el.innerHTML=ic(icono); el.setAttribute('aria-label',texto);
+  return new maplibregl.Marker({element:el}).setLngLat([lon,lat]).setPopup(new maplibregl.Popup({offset:16}).setText(texto)).addTo(r.m);
 }
-function _renderClimaRuta(){
-  const card=document.getElementById('preview-clima-card');
-  const el=document.getElementById('preview-clima');
-  if(!ALERTAS_CLIMA_RUTA.length){ card.style.display='none'; return; }
-  card.style.display='';
-  el.innerHTML=ALERTAS_CLIMA_RUTA.map(a=>'<span class="pill '+a.nivel+'" style="margin:3px 4px 3px 0">⚠️ '+esc(a.texto)+'</span>').join('');
+function _marcarPois(donde){
+  const r=_mapas[donde]; if(!r) return;
+  r.pois.forEach(x=>x.remove()); r.pois=[];
+  RADARES_RUTA.forEach(x=>r.pois.push(_marcador(r,x.lat,x.lon,'radar','radar','Radar fijo'+(x.maxspeed?', máx '+x.maxspeed:''))));
+  COMBUSTIBLE_RUTA.forEach(x=>r.pois.push(_marcador(r,x.lat,x.lon,'fuel','nafta',x.nombre)));
+  TRAMOS_MALOS_RUTA.forEach(x=>r.pois.push(_marcador(r,x.lat,x.lon,'pozo','ripio',x.motivo)));
+  REPORTES_PROPIOS_RUTA.forEach(x=>r.pois.push(_marcador(r,x.lat,x.lon,'propio','pozo','Pozo que marcaste')));
 }
+function _extremo(r,lat,lon){ const el=document.createElement('div'); el.className='extremo'; return new maplibregl.Marker({element:el}).setLngLat([lon,lat]).addTo(r.m); }
 async function _dibujarMapaPreview(){
-  await _cargarLeaflet();
-  if(_mapaPreview){ _mapaPreview.remove(); _mapaPreview=null; }
-  _mapaPreview=L.map('mapa-preview', {zoomControl:true, attributionControl:true});
-  _capaPreviewActiva=_capaSatelite().addTo(_mapaPreview);
-  const linea=L.polyline(RUTA.coordenadas, {color:'#38bdf8', weight:5, opacity:.9}).addTo(_mapaPreview);
-  L.circleMarker([ORIGEN.lat,ORIGEN.lon], {radius:8, color:'#3ddc84', fillColor:'#3ddc84', fillOpacity:1, weight:2}).addTo(_mapaPreview);
-  L.circleMarker([DESTINO.lat,DESTINO.lon], {radius:8, color:'#f66a6a', fillColor:'#f66a6a', fillOpacity:1, weight:2}).addTo(_mapaPreview);
-  _mapaPreview.fitBounds(linea.getBounds(), {padding:[24,24]});
-}
-function _dibujarMarcadoresPreview(){
-  if(!_mapaPreview) return;
-  RADARES_RUTA.forEach(r=>{
-    L.marker([r.lat,r.lon], {icon:L.divIcon({className:'', html:'<div class="radar-icono">📷</div>', iconSize:[24,24]})})
-      .bindPopup('Radar fijo'+(r.maxspeed?' — máx '+r.maxspeed+' km/h':'')+(r.ref?'<br>'+esc(r.ref):''))
-      .addTo(_mapaPreview);
-  });
-  COMBUSTIBLE_RUTA.forEach(f=>{
-    L.marker([f.lat,f.lon], {icon:L.divIcon({className:'', html:'<div class="fuel-icono">⛽</div>', iconSize:[24,24]})})
-      .bindPopup(esc(f.nombre)).addTo(_mapaPreview);
-  });
-  TRAMOS_MALOS_RUTA.forEach(t=>{
-    L.marker([t.lat,t.lon], {icon:L.divIcon({className:'', html:'<div class="pozo-icono">🕳️</div>', iconSize:[24,24]})})
-      .bindPopup(esc(t.motivo)).addTo(_mapaPreview);
-  });
-  REPORTES_PROPIOS_RUTA.forEach(r=>{
-    L.marker([r.lat,r.lon], {icon:L.divIcon({className:'', html:'<div class="pozo-propio-icono pozo-icono">🕳️</div>', iconSize:[24,24]})})
-      .bindPopup('Reportado por vos').addTo(_mapaPreview);
-  });
-}
-function volverABuscar(){
-  history.back();
+  const pedido=_pedidoRuta;
+  const lons=RUTA.coordenadas.map(p=>p[1]), lats=RUTA.coordenadas.map(p=>p[0]);
+  const caja=[[Math.min(...lons),Math.min(...lats)],[Math.max(...lons),Math.max(...lats)]];
+  const r=await _crearMapa('preview',{bounds:caja,fitBoundsOptions:{padding:36}});
+  if(pedido!==_pedidoRuta) return;
+  _extremo(r,ORIGEN.lat,ORIGEN.lon); _extremo(r,DESTINO.lat,DESTINO.lon); _marcarPois('preview');
 }
 
-// ═══════════════════════════════════════════════════════════════
-// VIAJE EN CURSO — guardado en ESTE dispositivo (mismo patrón sin backend
-// que los reportes propios de pozos) para poder retomar la navegación si
-// la app se cierra sola en medio de un viaje largo (Android puede matarla
-// en background por memoria en trayectos de muchas horas)
-// ═══════════════════════════════════════════════════════════════
+/* hoja de capas */
+function _pintarHoja(){
+  document.querySelectorAll('[data-base]').forEach(b=>b.classList.toggle('on',b.dataset.base===_base));
+  $('capa-3d').classList.toggle('on',_edificios); $('capa-bus').classList.toggle('on',_colectivos); $('capa-trafico').classList.toggle('on',_trafico);
+}
+async function abrirCapas(donde){
+  _hojaDe=donde; _pintarHoja(); $('hoja').classList.add('ver');
+  const a=$('capa-aire'), p=_posicionVista();
+  a.innerHTML='Consultando el aire...';
+  try{ const x=await _aire(p[0],p[1]); a.innerHTML='<div class="crece">'+esc(x.titulo)+'<small>'+esc(x.detalle)+'</small></div>'; }
+  catch(e){ a.innerHTML='La calidad del aire no respondió.'; }
+}
+function cerrarCapas(){ $('hoja').classList.remove('ver'); }
+function elegirBase(b){ _base=b; try{ localStorage.setItem('sat_capa',b); }catch(e){} _pintarHoja(); _aplicarCapas('preview'); _aplicarCapas('nav'); }
+function toggle3d(){
+  if(!_estiloVector){ toast('El mapa de edificios no respondió'); return; }
+  _edificios=!_edificios; _pintarHoja(); _aplicarCapas(_hojaDe);
+  const r=_mapas[_hojaDe]; if(!r) return;
+  if(_edificios && _hojaDe==='preview') r.m.easeTo({center:[DESTINO.lon,DESTINO.lat],zoom:16,pitch:60,duration:1600});
+  cerrarCapas();
+}
+function toggleTrafico(){
+  if(!_leer('sat_tomtom_key','') && !cambiarClaveTrafico()) return;
+  _trafico=!_trafico; _pintarHoja(); _aplicarCapas(_hojaDe);
+}
+function cambiarClaveTrafico(){
+  const k=prompt('El tráfico en vivo usa una clave gratuita de developer.tomtom.com. Pegala acá; queda guardada en este celular:',_leer('sat_tomtom_key',''));
+  if(k===null) return false;
+  try{ localStorage.setItem('sat_tomtom_key',k.trim()); }catch(e){}
+  ['preview','nav'].forEach(d=>{ const r=_mapas[d]; if(r&&r.m.getSource('trafico')){ r.m.removeLayer('trafico'); r.m.removeSource('trafico'); } });
+  _trafico=_trafico&&!!k.trim(); _pintarHoja(); _aplicarCapas(_hojaDe);
+  return !!k.trim();
+}
+function _posicionVista(){
+  if(_pantallaActual==='nav'&&_ultima) return [_ultima.lat,_ultima.lon];
+  const r=_mapas[_hojaDe]; if(r){ const c=r.m.getCenter(); return [c.lat,c.lng]; }
+  return [DESTINO.lat,DESTINO.lon];
+}
+async function toggleColectivos(){
+  const r=_mapas[_hojaDe]; if(!r) return;
+  if(_colectivos){ _colectivos=false; r.bus.forEach(x=>x.remove()); r.bus=[]; _pintarHoja(); return; }
+  let p=_posicionVista();
+  if(_hojaDe==='preview' && r.m.getZoom()<11) p=[DESTINO.lat,DESTINO.lon];
+  toast('Buscando paradas...');
+  const els=await _overpass('[out:json][timeout:25];node["highway"="bus_stop"](around:2000,'+p[0].toFixed(5)+','+p[1].toFixed(5)+');out;');
+  if(els===null){ toast('El servidor de paradas no respondió'); return; }
+  if(!els.length){ toast('No hay paradas cargadas en OpenStreetMap acá'); return; }
+  _colectivos=true; r.bus=els.map(n=>_marcador(r,n.lat,n.lon,'bus','bus',(n.tags&&(n.tags.name||n.tags.ref))||'Parada'));
+  if(_hojaDe==='preview') r.m.easeTo({center:[p[1],p[0]],zoom:14.5});
+  _pintarHoja(); cerrarCapas(); toast(els.length+' paradas. Sin horarios ni posición en vivo.');
+}
+const _urlStreetView=(la,lo)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+la+','+lo;
+function abrirStreetView(){ const p=_posicionVista(); window.open(_urlStreetView(p[0],p[1]),'_blank','noopener'); }
+
+/* ── reportes propios, viaje en curso, historial (mismas claves de siempre) ── */
+function _cargarReportesPropios(){ try{ return JSON.parse(localStorage.getItem('sat_reportes_propios')||'[]'); }catch(e){ return []; } }
+function _reportesPropiosEnRuta(){ return _cargarReportesPropios().map(r=>Object.assign({},r,Ruta.proyectar(TRAZA,[r.lat,r.lon]))).filter(r=>r.fueraM<=60).sort((a,b)=>a.km-b.km); }
+function reportarPozoAca(){
+  if(!_ultima){ toast('Todavía no hay posición GPS'); return; }
+  const l=_cargarReportesPropios(); l.push({lat:_ultima.lat,lon:_ultima.lon,ts:Date.now()});
+  localStorage.setItem('sat_reportes_propios',JSON.stringify(l));
+  if(_mapas.nav) _mapas.nav.pois.push(_marcador(_mapas.nav,_ultima.lat,_ultima.lon,'propio','pozo','Pozo que marcaste'));
+  toast('Pozo guardado. Te aviso la próxima vez que pases.');
+}
 const _HORAS_MAX_VIAJE_GUARDADO=20;
 function _guardarViajeEnCurso(){
-  try{
-    localStorage.setItem('sat_viaje_en_curso', JSON.stringify({
-      ORIGEN, DESTINO, RUTA, RADARES_RUTA, COMBUSTIBLE_RUTA, TRAMOS_MALOS_RUTA, ts:Date.now(), inicioTs:_viajeInicioTs
-    }));
-  }catch(e){}
+  try{ localStorage.setItem('sat_viaje_en_curso',JSON.stringify({ORIGEN,DESTINO,RUTA,RADARES_RUTA,COMBUSTIBLE_RUTA,TRAMOS_MALOS_RUTA,ESTADO_DATOS,ESTADO_PAIS,ts:Date.now(),inicioTs:_viajeInicioTs,kmPrevios:_kmPrevios})); }
+  catch(e){ toast('No hay espacio para guardar el viaje'); }
 }
-function _borrarViajeEnCurso(){
-  try{ localStorage.removeItem('sat_viaje_en_curso'); }catch(e){}
-  const card=document.getElementById('viaje-en-curso-card');
-  if(card) card.style.display='none';
-}
+function _borrarViajeEnCurso(){ try{ localStorage.removeItem('sat_viaje_en_curso'); }catch(e){} $('viaje-en-curso-card').style.display='none'; }
 function _cargarViajeEnCurso(){
-  try{
-    const raw=localStorage.getItem('sat_viaje_en_curso');
-    if(!raw) return null;
-    const v=JSON.parse(raw);
-    if(!v || !v.ORIGEN || !v.DESTINO || !v.RUTA || !v.ts) return null;
-    if((Date.now()-v.ts)/3600000 > _HORAS_MAX_VIAJE_GUARDADO) return null; // muy viejo, descartado
-    return v;
-  }catch(e){ return null; }
+  try{ const v=JSON.parse(localStorage.getItem('sat_viaje_en_curso')); return v&&v.ORIGEN&&v.DESTINO&&v.RUTA&&(Date.now()-v.ts)/3600000<=_HORAS_MAX_VIAJE_GUARDADO?v:null; }catch(e){ return null; }
 }
 function _chequearViajeEnCurso(){
-  const v=_cargarViajeEnCurso();
-  if(!v){ _borrarViajeEnCurso(); return; }
-  document.getElementById('viaje-en-curso-destino').textContent=v.DESTINO.nombre;
-  document.getElementById('viaje-en-curso-card').style.display='';
+  const v=_cargarViajeEnCurso(); if(!v){ _borrarViajeEnCurso(); return; }
+  $('viaje-en-curso-destino').textContent=corto(v.DESTINO.nombre); $('viaje-en-curso-card').style.display='';
 }
 function retomarViajeEnCurso(){
-  const v=_cargarViajeEnCurso();
-  if(!v){ toast('⚠️ No hay viaje guardado'); _borrarViajeEnCurso(); return; }
-  ORIGEN=v.ORIGEN; DESTINO=v.DESTINO; RUTA=v.RUTA;
-  RADARES_RUTA=v.RADARES_RUTA||[]; COMBUSTIBLE_RUTA=v.COMBUSTIBLE_RUTA||[]; TRAMOS_MALOS_RUTA=v.TRAMOS_MALOS_RUTA||[];
-  REPORTES_PROPIOS_RUTA=_reportesPropiosEnRuta(RUTA.coordenadas, 2);
-  iniciarViaje(v.inicioTs||null);
+  const v=_cargarViajeEnCurso(); if(!v){ _borrarViajeEnCurso(); return; }
+  _pedidoRuta++; ORIGEN=v.ORIGEN; DESTINO=v.DESTINO; RUTA=v.RUTA;
+  RUTA.pasos.forEach(p=>{ if(!p.tipo){ p.tipo='turn'; p.mod='straight'; p.ref=''; } }); // viajes guardados por la versión anterior
+  _prepararRuta();
+  const conKm=l=>(l||[]).map(x=>x.km!=null?x:Object.assign({kmFin:Ruta.proyectar(TRAZA,[x.lat,x.lon]).km},x,{km:Ruta.proyectar(TRAZA,[x.lat,x.lon]).km})).sort((a,b)=>a.km-b.km);
+  RADARES_RUTA=conKm(v.RADARES_RUTA); COMBUSTIBLE_RUTA=conKm(v.COMBUSTIBLE_RUTA); TRAMOS_MALOS_RUTA=conKm(v.TRAMOS_MALOS_RUTA);
+  ESTADO_DATOS=v.ESTADO_DATOS||'parcial'; ESTADO_PAIS=v.ESTADO_PAIS||'sin'; REPORTES_PROPIOS_RUTA=_reportesPropiosEnRuta();
+  iniciarViaje(v.inicioTs,v.kmPrevios);
 }
-function descartarViajeEnCurso(){
-  _borrarViajeEnCurso();
-}
-
-// ═══════════════════════════════════════════════════════════════
-// HISTORIAL DE VIAJES — guardado en ESTE celular (localStorage), sin
-// servidor, mismo criterio que el resto de los datos personales de la
-// app. Se graba un registro por cada viaje que se termina de verdad
-// (finalizarViaje), no por los que se descartan sin arrancar a manejar.
-// ═══════════════════════════════════════════════════════════════
+function descartarViajeEnCurso(){ _borrarViajeEnCurso(); }
 const _HISTORIAL_MAX=150;
-function _cargarHistorial(){
-  try{ return JSON.parse(localStorage.getItem('sat_historial_viajes')||'[]'); }catch(e){ return []; }
-}
-function _guardarEnHistorial(entrada){
-  const historial=_cargarHistorial();
-  historial.unshift(entrada);
-  localStorage.setItem('sat_historial_viajes', JSON.stringify(historial.slice(0,_HISTORIAL_MAX)));
-}
-function borrarHistorialItem(idx){
-  const historial=_cargarHistorial();
-  historial.splice(idx,1);
-  localStorage.setItem('sat_historial_viajes', JSON.stringify(historial));
-  _renderHistorial();
-}
-function borrarHistorialTodo(){
-  localStorage.removeItem('sat_historial_viajes');
-  _renderHistorial();
-}
-function _formatoFechaHistorial(ts){
-  const d=new Date(ts);
-  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-function _formatoDuracionHistorial(min){
-  const h=Math.floor(min/60), m=Math.round(min%60);
-  return (h?h+'h ':'')+m+'m';
-}
-const _NIVEL_ICONO_HISTORIAL={ok:'✅',warn:'⚠️',bad:'🛑'};
+function _cargarHistorial(){ try{ return JSON.parse(localStorage.getItem('sat_historial_viajes')||'[]'); }catch(e){ return []; } }
+function borrarHistorialItem(i){ const h=_cargarHistorial(); h.splice(i,1); localStorage.setItem('sat_historial_viajes',JSON.stringify(h)); _renderHistorial(); }
+function borrarHistorialTodo(){ if(!confirm('¿Borrar todo el historial de viajes?')) return; localStorage.removeItem('sat_historial_viajes'); _renderHistorial(); }
 function _renderHistorial(){
-  const historial=_cargarHistorial();
-  const el=document.getElementById('historial-lista');
-  document.getElementById('btn-borrar-historial').style.display = historial.length ? '' : 'none';
-  if(!historial.length){ el.innerHTML='<div class="empty">Todavía no hay viajes guardados</div>'; return; }
-  el.innerHTML=historial.map((v,i)=>
-    '<div class="card" style="margin-bottom:8px">'+
-      '<div style="display:flex;align-items:flex-start;gap:10px">'+
-        '<div style="flex:1;min-width:0">'+
-          '<div class="row-title">🚗 '+esc(v.origen)+' → '+esc(v.destino)+'</div>'+
-          '<div class="row-sub">'+_formatoFechaHistorial(v.fechaInicio)+' · '+Math.round(v.distanciaKm)+' km · '+_formatoDuracionHistorial(v.duracionRealMin)+
-            (v.nivelRiesgo ? ' · '+(_NIVEL_ICONO_HISTORIAL[v.nivelRiesgo]||'') : '')+
-          '</div>'+
-        '</div>'+
-        '<button onclick="borrarHistorialItem('+i+')" style="flex-shrink:0;background:transparent;border:none;color:var(--text3);font-size:16px;cursor:pointer;padding:4px">🗑️</button>'+
-      '</div>'+
-    '</div>'
-  ).join('');
+  const h=_cargarHistorial();
+  $('btn-borrar-historial').style.display=h.length?'':'none';
+  $('historial-lista').innerHTML=h.length?'<div class="panel">'+h.map((v,i)=>{
+    const d=new Date(v.fechaInicio);
+    return '<div class="fila"><span class="crece">'+esc(corto(v.origen))+' → '+esc(corto(v.destino))+'<small>'+d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'})+' '+hora(d)+' · '+Math.round(v.distanciaKm)+' km · '+duracion(v.duracionRealMin)+'</small></span><button class="chip" onclick="borrarHistorialItem('+i+')" aria-label="Borrar viaje">'+ic('cerrar')+'</button></div>';
+  }).join('')+'</div>':'<div class="vacio">Todavía no hay viajes guardados.</div>';
 }
-function abrirHistorial(){
-  _renderHistorial();
-  document.getElementById('overlay-historial').style.display='block';
-}
-function cerrarHistorial(){
-  document.getElementById('overlay-historial').style.display='none';
-}
+function abrirHistorial(){ _renderHistorial(); $('overlay-historial').style.display='block'; }
+function cerrarHistorial(){ $('overlay-historial').style.display='none'; }
 
-// ═══════════════════════════════════════════════════════════════
-// NAVEGACION EN VIVO
-// ═══════════════════════════════════════════════════════════════
-let _mapaNav=null, _capaNavActiva=null, _autoMarker=null, _watchId=null;
-let _distanciasAcumuladas=[], _distanciaTotalKm=0, _pasosConAcumulado=[];
-let _ultimaLat=null, _ultimaLon=null;
-let _viajeInicioTs=null;
-
-function _precalcularProgreso(){
-  const coords=RUTA.coordenadas;
-  _distanciasAcumuladas=[0];
-  for(let i=1;i<coords.length;i++){
-    _distanciasAcumuladas.push(_distanciasAcumuladas[i-1]+_distanciaKm(coords[i-1][0],coords[i-1][1],coords[i][0],coords[i][1]));
-  }
-  _distanciaTotalKm=_distanciasAcumuladas[_distanciasAcumuladas.length-1];
-  _pasosConAcumulado=RUTA.pasos.map(p=>{
-    let mejorIdx=0, mejorDist=Infinity;
-    for(let i=0;i<coords.length;i+=Math.max(1,Math.floor(coords.length/500))){
-      const d=_distanciaKm(coords[i][0],coords[i][1],p.lat,p.lon);
-      if(d<mejorDist){ mejorDist=d; mejorIdx=i; }
-    }
-    return Object.assign({}, p, {acumuladoKm:_distanciasAcumuladas[mejorIdx]});
-  });
-}
-function _progresoActualKm(lat, lon){
-  const coords=RUTA.coordenadas;
-  let mejorIdx=0, mejorDist=Infinity;
-  const paso=Math.max(1,Math.floor(coords.length/800));
-  for(let i=0;i<coords.length;i+=paso){
-    const d=_distanciaKm(coords[i][0],coords[i][1],lat,lon);
-    if(d<mejorDist){ mejorDist=d; mejorIdx=i; }
-  }
-  return _distanciasAcumuladas[mejorIdx];
-}
-// nombre de calle/ruta actual: primero el nombre real que ya viene de OSRM
-// para el tramo (step.name); si ese tramo no tiene nombre (común en caminos
-// rurales), se pide de vez en cuando a Nominatim (reverse geocode, mismo
-// servicio que ya se usa para el origen) — nunca más de 1 vez cada 25s para
-// no pasarse de su política de uso justo
-let _ultimoReverseGeocodeNavTs=0, _calleReverseGeocodeCache='';
-async function _actualizarCalleActual(pasoActual, lat, lon){
-  const el=document.getElementById('nav-calle-actual');
-  if(!el) return;
-  if(pasoActual && pasoActual.calle){ el.textContent=pasoActual.calle; _calleReverseGeocodeCache=''; return; }
-  if(_calleReverseGeocodeCache) el.textContent=_calleReverseGeocodeCache;
-  const ahora=Date.now();
-  if(ahora-_ultimoReverseGeocodeNavTs<25000) return;
-  _ultimoReverseGeocodeNavTs=ahora;
+/* ── navegación en vivo ── */
+const _CAMIONETA='<svg width="38" height="66" viewBox="0 0 40 68"><path d="M10 3h20q6 1 6 9v46q0 7-6 7H10q-6 0-6-7V12q0-8 6-9z" fill="#a31c24" stroke="#fff" stroke-width="1.5"/><path d="M9 21q11-5 22 0l-2 8H11z" fill="#152535"/><rect x="10" y="30" width="20" height="9" rx="2" fill="#c2323a"/><path d="M11 40h18l1 4H10z" fill="#152535"/><rect x="8" y="47" width="24" height="15" rx="2" fill="#5e0f14"/><path d="M13 48v13M20 48v13M27 48v13" stroke="#3d090d"/><rect x="0" y="22" width="5" height="4" rx="1" fill="#a31c24"/><rect x="35" y="22" width="5" height="4" rx="1" fill="#a31c24"/><path d="M8 7h7M25 7h7" stroke="#fff3c4" stroke-width="3"/><path class="freno" d="M8 63h6M26 63h6" stroke-width="3"/></svg>';
+let _watchId=null, _viajeInicioTs=null, _ultima=null, _auto=null, _anim=null, _siguiendo=true;
+let _kmGps=0, _kmVisto=0, _velMs=0, _fix=0, _fueraDeRuta=0, _recalculando=false, _ultimoRecalculo=0, _avisados={}, _pasoMostrado=null, _llegado=false;
+function _clave(x,p){ return p+':'+x.lat.toFixed(5)+','+x.lon.toFixed(5); }
+async function iniciarViaje(inicioPrevio,kmPrevios){
+  if(!navigator.geolocation){ toast('Este navegador no tiene GPS'); return; }
+  _viajeInicioTs=inicioPrevio||Date.now(); _avisados={}; _pasoMostrado=null; _llegado=false; _fueraDeRuta=0;
+  _kmGps=_kmVisto=0; _kmPrevios=kmPrevios||0; _velMs=0; _fix=0; _ultima=null; _siguiendo=true; $('btn-centrar').classList.remove('ver');
+  $('nav-avisos').innerHTML=''; $('nav-nafta').classList.remove('in'); $('nav-escudo').innerHTML=''; $('nav-dist').textContent=''; $('nav-texto').textContent='Buscando señal GPS...';
+  $('nav-icono').innerHTML=_FLECHA.recto; $('baliza').style.display='none'; $('nav-velocidad').textContent='—';
+  _guardarViajeEnCurso(); _irAPantalla('nav'); _pedirWakeLock();
+  if(_watchId!=null) navigator.geolocation.clearWatch(_watchId);
+  // el GPS arranca aunque el mapa tarde o falle: la voz y los carteles no dependen de él
+  _watchId=navigator.geolocation.watchPosition(_onPosicion,_onErrorGPS,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+  cancelAnimationFrame(_anim); _anim=requestAnimationFrame(_cuadro);
   try{
-    const res=await _fetchConTimeout('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=json&accept-language=es&zoom=16', 6000);
-    const data=await res.json();
-    const a=data.address||{};
-    const calle=a.road||a.pedestrian||a.residential||'';
-    if(calle){ _calleReverseGeocodeCache=calle; if(_pantallaActual==='nav') el.textContent=calle; }
-  }catch(e){ /* si falla, se mantiene el último nombre mostrado */ }
+    const p=RUTA.coordenadas[0];
+    const r=await _crearMapa('nav',{center:[p[1],p[0]],zoom:16,pitch:55,bearing:Ruta.rumbo(p,Ruta.puntoEnKm(TRAZA,0.15))});
+    const el=document.createElement('div'); el.className='camioneta'; el.innerHTML=_CAMIONETA;
+    _auto=new maplibregl.Marker({element:el,pitchAlignment:'map',rotationAlignment:'map'}).setLngLat([p[1],p[0]]).addTo(r.m);
+    const soltar=e=>{ if(e.originalEvent){ _siguiendo=false; $('btn-centrar').classList.add('ver'); } };
+    r.m.on('dragstart',soltar); r.m.on('rotatestart',soltar); r.m.on('zoomstart',soltar);
+    _marcarPois('nav');
+  }catch(e){ toast('No se pudo cargar el mapa. La guía sigue funcionando.'); }
 }
-function _pasoActualPara(progresoKm){
-  let actual=_pasosConAcumulado[0];
-  for(let i=0;i<_pasosConAcumulado.length;i++){
-    if(_pasosConAcumulado[i].acumuladoKm<=progresoKm+0.05) actual=_pasosConAcumulado[i];
-    else break;
-  }
-  const idx=_pasosConAcumulado.indexOf(actual);
-  const siguiente=_pasosConAcumulado[idx+1]||null;
-  return {actual, siguiente};
-}
-
-// Fiat Toro (pickup) vista desde arriba: capó+parabrisas adelante, cabina doble
-// (ventana trasera de pasajeros), espejos laterales, caja con línea de portón
-// atrás. El "frente" apunta hacia arriba del viewBox — así el rumbo del GPS
-// rota el ícono de forma correcta (0° = frente hacia el norte).
-const _AUTO_SVG='<svg viewBox="0 0 40 68" width="26" height="44"><g><rect x="4" y="4" width="32" height="60" rx="9" fill="#9b1c1c" stroke="#2a0a0a" stroke-width="1.5"/><rect x="9" y="10" width="22" height="14" rx="3" fill="#bcd8f5" opacity=".92"/><rect x="10" y="26" width="20" height="8" rx="2" fill="#bcd8f5" opacity=".55"/><rect x="7" y="36" width="26" height="24" rx="3" fill="#7a1414" stroke="#3a0a0a" stroke-width="1.2"/><line x1="7" y1="55" x2="33" y2="55" stroke="#3a0a0a" stroke-width="1.2"/><rect x="0" y="17" width="4" height="8" rx="2" fill="#2a0a0a"/><rect x="36" y="17" width="4" height="8" rx="2" fill="#2a0a0a"/><circle cx="10" cy="12" r="2.4" fill="#fff6d8"/><circle cx="30" cy="12" r="2.4" fill="#fff6d8"/></g></svg>';
-
-function _iniciarMarcadorAuto(lat, lon){
-  const icon=L.divIcon({className:'', html:'<div class="auto-icono" id="auto-icono-rot">'+_AUTO_SVG+'</div>', iconSize:[26,44], iconAnchor:[13,22]});
-  _autoMarker=L.marker([lat,lon], {icon, zIndexOffset:1000}).addTo(_mapaNav);
-}
-function _moverMarcadorAuto(lat, lon, rumboDeg){
-  if(!_autoMarker) return;
-  _autoMarker.setLatLng([lat,lon]);
-  const el=document.getElementById('auto-icono-rot');
-  if(el) el.style.transform='rotate('+rumboDeg+'deg)';
-}
-
-async function iniciarViaje(inicioTsPrevio){
-  if(!navigator.geolocation){ toast('⚠️ GPS no disponible'); return; }
-  _precalcularProgreso();
-  _avisadosEnEsteViaje={};
-  _viajeInicioTs=inicioTsPrevio||Date.now();
-  _guardarViajeEnCurso();
-  _irAPantalla('nav');
-  await _cargarLeaflet();
-  if(_mapaNav){ _mapaNav.remove(); _mapaNav=null; }
-  _mapaNav=L.map('mapa-nav', {zoomControl:false, attributionControl:true});
-  _capaNavActiva=_capaSatelite().addTo(_mapaNav);
-  L.polyline(RUTA.coordenadas, {color:'#38bdf8', weight:5, opacity:.85}).addTo(_mapaNav);
-  RADARES_RUTA.forEach(r=>L.marker([r.lat,r.lon], {icon:L.divIcon({className:'', html:'<div class="radar-icono">📷</div>', iconSize:[24,24]})}).addTo(_mapaNav));
-  COMBUSTIBLE_RUTA.forEach(f=>L.marker([f.lat,f.lon], {icon:L.divIcon({className:'', html:'<div class="fuel-icono">⛽</div>', iconSize:[24,24]})}).addTo(_mapaNav));
-  TRAMOS_MALOS_RUTA.forEach(t=>L.marker([t.lat,t.lon], {icon:L.divIcon({className:'', html:'<div class="pozo-icono">🕳️</div>', iconSize:[24,24]})}).addTo(_mapaNav));
-  REPORTES_PROPIOS_RUTA.forEach(r=>L.marker([r.lat,r.lon], {icon:L.divIcon({className:'', html:'<div class="pozo-propio-icono pozo-icono">🕳️</div>', iconSize:[24,24]})}).addTo(_mapaNav));
-  _iniciarMarcadorAuto(ORIGEN.lat, ORIGEN.lon);
-  _mapaNav.setView([ORIGEN.lat,ORIGEN.lon], 15);
-
-  await _pedirWakeLock();
-
-  _ultimaLat=ORIGEN.lat; _ultimaLon=ORIGEN.lon;
-  _gpsConSenal=true;
-  _watchId=navigator.geolocation.watchPosition(_onPosicionActualizada, _onErrorGPS, {enableHighAccuracy:true, maximumAge:2000, timeout:15000});
-  toast('🚗 Viaje iniciado');
-}
-
-// el Wake Lock se libera solo cuando la pantalla se apaga o cambiás de app —
-// hay que volver a pedirlo cuando la app vuelve a quedar visible, si no
-// después de un par de minutos con el celular en el bolsillo se apaga la
-// pantalla en medio de la navegación
+function recentrar(){ _siguiendo=true; $('btn-centrar').classList.remove('ver'); }
 let _wakeLock=null;
-async function _pedirWakeLock(){
-  if(!('wakeLock' in navigator)) return;
-  try{ _wakeLock=await navigator.wakeLock.request('screen'); }catch(e){ _wakeLock=null; }
-}
-document.addEventListener('visibilitychange', ()=>{
-  if(document.visibilityState==='visible' && _pantallaActual==='nav') _pedirWakeLock();
-});
-
-// si se pierde la señal GPS (túnel, zona sin cobertura satelital, etc.) hay
-// que avisar en vez de quedarse callado como si todo siguiera bien
-let _gpsConSenal=true, _ultimoAvisoGPS=0;
+async function _pedirWakeLock(){ if(!('wakeLock' in navigator)) return; try{ _wakeLock=await navigator.wakeLock.request('screen'); }catch(e){ _wakeLock=null; } }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&_pantallaActual==='nav') _pedirWakeLock(); });
+let _sinSenal=false, _ultimoAvisoGPS=0;
 function _onErrorGPS(err){
   if(_pantallaActual!=='nav') return;
-  _gpsConSenal=false;
-  const ahora=Date.now();
-  if(ahora-_ultimoAvisoGPS<20000) return; // no repetir el aviso cada segundo
-  _ultimoAvisoGPS=ahora;
-  document.getElementById('nav-texto-instruccion').textContent='Sin señal GPS...';
-  toast(err.code===1 ? '⚠️ GPS sin permiso' : '📡 Se perdió la señal GPS — reintentando');
+  _sinSenal=true; _velMs=0; $('nav-velocidad').textContent='—';
+  if(Date.now()-_ultimoAvisoGPS<20000) return; _ultimoAvisoGPS=Date.now();
+  toast(err.code===1?'GPS sin permiso':'Se perdió la señal GPS, reintentando');
 }
-function _onPosicionActualizada(pos){
-  if(!_gpsConSenal){ _gpsConSenal=true; toast('✅ Señal GPS recuperada'); }
-  const {latitude:lat, longitude:lon, heading}=pos.coords;
-  const rumbo = (heading!=null && !isNaN(heading)) ? heading : _rumbo(_ultimaLat,_ultimaLon,lat,lon);
-  _moverMarcadorAuto(lat, lon, rumbo);
-  _mapaNav.panTo([lat,lon], {animate:true});
-  _ultimaLat=lat; _ultimaLon=lon;
-
-  const progreso=_progresoActualKm(lat,lon);
-  const restanteKm=Math.max(0, _distanciaTotalKm-progreso);
-  document.getElementById('nav-restante-km').textContent=Math.round(restanteKm);
-  const minRestantes=RUTA.duracionMin*(restanteKm/_distanciaTotalKm||0);
-  const eta=new Date(Date.now()+minRestantes*60000);
-  document.getElementById('nav-eta').textContent=String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0');
-
-  const {actual, siguiente}=_pasoActualPara(progreso);
-  _actualizarCalleActual(actual, lat, lon);
-  const objetivo=siguiente||actual;
-  if(objetivo){
-    document.getElementById('nav-icono-instruccion').textContent=objetivo.icono;
-    document.getElementById('nav-texto-instruccion').textContent=objetivo.texto;
-    const distAlPaso=Math.max(0,(objetivo.acumuladoKm-progreso));
-    document.getElementById('nav-dist-instruccion').textContent = distAlPaso<1 ? Math.round(distAlPaso*1000)+' m' : distAlPaso.toFixed(1)+' km';
-    if(distAlPaso<0.15 && !_avisadosEnEsteViaje['paso'+RUTA.pasos.indexOf(objetivo)]){
-      _avisadosEnEsteViaje['paso'+RUTA.pasos.indexOf(objetivo)]=true;
-      _hablar(objetivo.texto);
+function _onPosicion(pos){
+  if(_pantallaActual!=='nav'||!TRAZA) return;
+  if(_sinSenal){ _sinSenal=false; toast('Volvió la señal GPS'); }
+  const c=pos.coords, lat=c.latitude, lon=c.longitude, prec=c.accuracy||0, t=pos.timestamp||Date.now();
+  let vel=(c.speed!=null&&!isNaN(c.speed))?c.speed:null;
+  if(vel==null&&_ultima){ const dt=(t-_ultima.t)/1000; if(dt>0.5) vel=Ruta.distKm([_ultima.lat,_ultima.lon],[lat,lon])*1000/dt; if(vel>70) vel=null; } // un salto del GPS no es velocidad
+  if(prec>150&&_fix){ toast('Señal GPS débil ('+Math.round(prec)+' m)'); return; }
+  const frena=vel!=null&&_velMs-vel>1.2;
+  if(_auto) _auto.getElement().classList.toggle('frenando',frena);
+  _velMs=vel||0; _ultima={lat,lon,t,rumbo:(c.heading!=null&&!isNaN(c.heading)&&_velMs>2)?c.heading:null};
+  $('nav-velocidad').textContent=vel==null?'—':Math.round(vel*3.6);
+  // primero se busca cerca de donde veníamos; si no cierra, en toda la ruta
+  let p=_fix?Ruta.proyectar(TRAZA,[lat,lon],_kmGps-0.3,_kmGps+3):Ruta.proyectar(TRAZA,[lat,lon]);
+  const tolerancia=Math.max(60,prec*1.5);
+  if(p.fueraM>tolerancia){ const g=Ruta.proyectar(TRAZA,[lat,lon]); if(g.fueraM<tolerancia) p=g; }
+  if(p.fueraM>tolerancia){
+    _fueraDeRuta++; _ultima.fuera=true;
+    if(_fueraDeRuta>=3) _recalcular(lat,lon);
+    return;
+  }
+  _fueraDeRuta=0; _kmGps=p.km; if(!_fix||Math.abs(_kmGps-_kmVisto)>0.5) _kmVisto=_kmGps; _fix=performance.now();
+  _guiar();
+}
+async function _recalcular(lat,lon){
+  if(_recalculando||Date.now()-_ultimoRecalculo<30000) return;
+  _recalculando=true; _ultimoRecalculo=Date.now(); const pedido=_pedidoRuta;
+  _mostrarAviso('Saliste de la ruta. Recalculando...','recto'); _hablar('Recalculando');
+  try{
+    const origen={lat,lon,nombre:ORIGEN.nombre};
+    const r=await _obtenerRuta(origen,DESTINO,_ultima&&_ultima.rumbo);
+    if(pedido!==_pedidoRuta||_pantallaActual!=='nav') return;
+    _kmPrevios+=_kmGps; RUTA=r; _prepararRuta(); _kmGps=_kmVisto=0; _fix=performance.now(); _fueraDeRuta=0; _pasoMostrado=null; _avisados={}; _ultima.fuera=false; _guiar();
+    if(_mapas.nav&&_mapas.nav.m.getSource('ruta')) _mapas.nav.m.getSource('ruta').setData(_geoRuta());
+    RADARES_RUTA=[]; COMBUSTIBLE_RUTA=[]; TRAMOS_MALOS_RUTA=[]; REPORTES_PROPIOS_RUTA=_reportesPropiosEnRuta(); _marcarPois('nav');
+    _guardarViajeEnCurso(); cargarDatosDeRuta();
+  }catch(e){ toast('No se pudo recalcular, sigo intentando'); }
+  finally{ _recalculando=false; }
+}
+let _kmPrevios=0;
+function _guiar(){
+  const km=_kmGps;
+  const sig=PASOS.find(p=>_esManiobra(p)&&p.km>km+0.015)||PASOS[PASOS.length-1];
+  if(sig!==_pasoMostrado){
+    _pasoMostrado=sig;
+    $('nav-icono').innerHTML=_FLECHA[_tipoIcono(sig.tipo,sig.mod)];
+    $('nav-texto').textContent=sig.texto; $('nav-escudo').innerHTML=escudo(sig.ref);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches) $('sign').animate([{transform:'rotateX(-95deg)'},{transform:'rotateX(14deg)',offset:.65},{transform:'none'}],{duration:620,easing:'ease-out'});
+  }
+  const actual=PASOS.filter(p=>p.km<=km+0.02).pop()||PASOS[0];
+  $('nav-calle').textContent=[actual.calle,(actual.ref||'').split(';')[0]].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ')||'Camino sin nombre';
+  const d=Math.max(0,sig.km-km), i=PASOS.indexOf(sig);
+  // avisos de voz: uno de anticipo (según velocidad) y otro encima de la maniobra
+  const lejos=_velMs>17?1.5:0.4, cerca=Math.max(0.08,_velMs*9/1000);
+  if(d<=cerca&&!_avisados['c'+i]){ _avisados['c'+i]=_avisados['l'+i]=true; _hablar(sig.texto); }
+  else if(d<=lejos&&d>cerca*1.8&&!_avisados['l'+i]){ _avisados['l'+i]=true; _hablar('En '+(d<1?Math.round(d*100)*10+' metros':num(d,1)+' kilómetros')+', '+sig.texto); }
+  // radares, pozos y ripio: solo lo que está ADELANTE, medido sobre la ruta
+  const alerta=Math.max(0.5,_velMs*25/1000);
+  const adelante=(lista,pref,icono,texto)=>lista.forEach(x=>{ const f=x.km-km, k=_clave(x,pref); if(f>0&&f<=alerta&&!_avisados[k]){ _avisados[k]=true; const s=texto(x,kmTxt(f)); _mostrarAviso(s,icono,x.maxspeed); _hablar(s); } });
+  adelante(RADARES_RUTA,'r','radar',(x,f)=>'Radar fijo en '+f+(x.maxspeed?', máxima '+x.maxspeed:''));
+  adelante(TRAMOS_MALOS_RUTA,'t','ripio',(x,f)=>x.motivo+' en '+f);
+  adelante(REPORTES_PROPIOS_RUTA,'p','pozo',(x,f)=>'Pozo que marcaste, en '+f);
+  _guiarNafta(km);
+  $('nav-eta').textContent=hora(Date.now()+Ruta.minutosRestantes(PASOS,km,TRAZA.total,RUTA.duracionMin)*60000);
+  if(TRAZA.total-km<0.05&&!_llegado){ _llegado=true; _hablar('Llegaste a destino'); _mostrarAviso('Llegaste. Tocá la cruz roja para terminar.','fin'); }
+}
+function _guiarNafta(km){
+  const p=$('nav-nafta'), i=COMBUSTIBLE_RUTA.findIndex(c=>c.km>km+0.05);
+  if(i<0){ p.classList.remove('in'); return; }
+  const c=COMBUSTIBLE_RUTA[i], f=c.km-km;
+  let j=i; while(j+1<COMBUSTIBLE_RUTA.length&&COMBUSTIBLE_RUTA[j+1].km-COMBUSTIBLE_RUTA[j].km<3) j++;
+  const ultima=COMBUSTIBLE_RUTA[j], despues=COMBUSTIBLE_RUTA[j+1];
+  const hueco=(despues?despues.km:TRAZA.total)-ultima.km;
+  const critica=ESTADO_PAIS==='completo'&&hueco>=40;
+  const ver=f<=(critica?5:1.5);
+  p.classList.toggle('in',ver); if(!ver) return;
+  $('nav-nafta-nombre').textContent=c.nombre;
+  $('nav-nafta-nota').textContent=critica?(j>i?'Cargá en esta zona: después, ':'Cargá acá: después, ')+(despues?Math.round(hueco)+' km sin estaciones':'no hay otra cargada hasta el destino'):'Nafta sobre la ruta';
+  $('nav-nafta-dist').textContent=kmTxt(f);
+  p.querySelector('s').style.width=Math.max(0,Math.min(100,(1-f/(critica?5:1.5))*100))+'%';
+  const k=_clave(ultima,'n'); if(critica&&!_avisados[k]){ _avisados[k]=true; _hablar('Estación '+c.nombre+' en '+kmTxt(f)+'. '+$('nav-nafta-nota').textContent); }
+}
+function _odo(id,v){
+  const el=$(id), s=num(Math.max(0,v),1);
+  if(el.dataset.n!=s.length){ el.dataset.n=s.length; el.innerHTML=[...s].map(c=>c===','?'<b>,</b>':'<span>'+[...'0123456789'].map(n=>'<b>'+n+'</b>').join('')+'</span>').join(''); }
+  [...s].forEach((c,i)=>{ if(c!==',') el.children[i].style.transform='translateY('+(-32*c)+'px)'; });
+}
+// entre una lectura y otra del GPS la camioneta avanza sola a la velocidad real (hasta 2 s)
+let _tAnt=0, _rumbo=null;
+function _cuadro(t){
+  _anim=requestAnimationFrame(_cuadro);
+  const dt=Math.min(0.1,(t-_tAnt)/1000); _tAnt=t;
+  if(!_fix||!TRAZA) return;
+  const desde=Math.min(2,(performance.now()-_fix)/1000);
+  const meta=Math.min(TRAZA.total,_kmGps+(_sinSenal?0:_velMs*desde/1000));
+  _kmVisto+=(meta-_kmVisto)*Math.min(1,dt*4);
+  const fuera=_ultima&&_ultima.fuera;
+  const pos=fuera?[_ultima.lat,_ultima.lon]:Ruta.puntoEnKm(TRAZA,_kmVisto);
+  const h=fuera?(_ultima.rumbo||_rumbo||0):Ruta.rumbo(pos,Ruta.puntoEnKm(TRAZA,Math.min(TRAZA.total,_kmVisto+0.03)));
+  if(_rumbo==null) _rumbo=h;
+  if(_kmVisto<TRAZA.total-0.01) _rumbo+=(((h-_rumbo+540)%360)-180)*Math.min(1,dt*3);
+  const faltaPaso=_pasoMostrado?_pasoMostrado.km-_kmVisto:9;
+  if(_auto&&_mapas.nav){
+    _auto.setLngLat([pos[1],pos[0]]).setRotation(_rumbo);
+    if(_siguiendo){
+      const m=_mapas.nav.m, z=m.getZoom(), zm=faltaPaso<0.35?17:_velMs>22?15:16;
+      m.jumpTo({center:[pos[1],pos[0]],bearing:_rumbo,pitch:55,zoom:z+(zm-z)*Math.min(1,dt*1.6),padding:{top:Math.round(m.getContainer().clientHeight*0.42),bottom:0,left:0,right:0}});
     }
   }
-
-  _chequearProximidad(RADARES_RUTA, lat, lon, 'radar', (r)=>'📷 Radar fijo en '+Math.round(_distanciaKm(lat,lon,r.lat,r.lon)*1000)+' m'+(r.maxspeed?' — máx '+r.maxspeed+' km/h':''));
-  _chequearProximidad(TRAMOS_MALOS_RUTA, lat, lon, 'pozo', (t)=>'🕳️ '+t.motivo+' cerca');
-  _chequearProximidad(REPORTES_PROPIOS_RUTA, lat, lon, 'propio', ()=>'🕳️ Acá marcaste un pozo/mal tramo antes');
+  if(_pasoMostrado){
+    const d=Math.max(0,faltaPaso); $('nav-dist').textContent=kmTxt(d);
+    const giro=_tipoIcono(_pasoMostrado.tipo,_pasoMostrado.mod)!=='recto';
+    const balizas=giro&&d<=0.45&&d>=0.1;
+    $('baliza').style.display=balizas?'':'none'; $('nav-escudo').style.display=balizas?'none':'';
+    [...$('baliza').children].forEach((b,i)=>b.classList.toggle('off',d<[0.3,0.2,0.1][i]));
+  }
+  _odo('odo-restan',TRAZA.total-_kmVisto); _odo('odo-hechos',_kmPrevios+_kmVisto);
 }
-function _chequearProximidad(lista, lat, lon, prefijo, textoFn){
-  lista.forEach((item,i)=>{
-    const clave=prefijo+i;
-    const d=_distanciaKm(lat,lon,item.lat,item.lon);
-    if(d<=0.6 && !_avisadosEnEsteViaje[clave]){
-      _avisadosEnEsteViaje[clave]=true;
-      const texto=textoFn(item);
-      _mostrarAvisoNav(texto);
-      _hablar(texto);
-    }
-  });
+function _mostrarAviso(texto,icono,maxima){
+  const d=document.createElement('div'); d.className='aviso';
+  d.innerHTML=(maxima?'<span class="limite">'+esc(maxima)+'</span>':ic(icono))+'<span>'+esc(texto)+'</span>';
+  $('nav-avisos').appendChild(d); setTimeout(()=>d.remove(),8000);
 }
-function _mostrarAvisoNav(texto){
-  const el=document.getElementById('nav-avisos');
-  const id='av'+Date.now();
-  el.insertAdjacentHTML('beforeend', '<div class="nav-aviso" id="'+id+'">'+esc(texto)+'</div>');
-  setTimeout(()=>{ const n=document.getElementById(id); if(n) n.remove(); }, 6000);
-}
+let _vozActiva=true;
 function _hablar(texto){
-  if(!_vozActiva || !('speechSynthesis' in window)) return;
-  try{
-    window.speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(texto);
-    u.lang='es-AR'; u.rate=1;
-    window.speechSynthesis.speak(u);
-  }catch(e){}
+  if(!_vozActiva||!('speechSynthesis' in window)) return;
+  const u=new SpeechSynthesisUtterance(texto.replace(/\bkm\b/g,'kilómetros').replace(/\bRN\b/g,'ruta nacional').replace(/\bRP\b/g,'ruta provincial')); u.lang='es-AR';
+  window.speechSynthesis.speak(u); // en cola: un aviso no corta al anterior
 }
 function toggleVozNav(){
-  _vozActiva=!_vozActiva;
-  const btn=document.getElementById('btn-voz-nav');
-  btn.textContent=_vozActiva?'🔊':'🔇';
-  btn.classList.toggle('activo', _vozActiva);
-}
-function toggleCapaMapa(donde){
-  const mapa = donde==='nav' ? _mapaNav : _mapaPreview;
-  let capaActiva = donde==='nav' ? _capaNavActiva : _capaPreviewActiva;
-  if(!mapa) return;
-  mapa.removeLayer(capaActiva);
-  const eraSatelite = _capaPreviewTipo==='satelite';
-  const nueva = eraSatelite ? _capaMapa() : _capaSatelite();
-  nueva.addTo(mapa);
-  if(donde==='nav'){ _capaNavActiva=nueva; } else { _capaPreviewActiva=nueva; }
-  _capaPreviewTipo = eraSatelite ? 'mapa' : 'satelite';
+  _vozActiva=!_vozActiva; $('btn-voz-nav').classList.toggle('off',!_vozActiva);
+  if(!_vozActiva&&'speechSynthesis' in window) window.speechSynthesis.cancel();
+  toast(_vozActiva?'Voz activada':'Voz silenciada');
 }
 function finalizarViaje(){
   if(_watchId!=null){ navigator.geolocation.clearWatch(_watchId); _watchId=null; }
+  cancelAnimationFrame(_anim);
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
   if(_wakeLock){ _wakeLock.release().catch(()=>{}); _wakeLock=null; }
-  if(ORIGEN && DESTINO && RUTA && _viajeInicioTs){
-    _guardarEnHistorial({
-      origen: ORIGEN.nombre, destino: DESTINO.nombre,
-      distanciaKm: RUTA.distanciaKm, duracionRealMin: (Date.now()-_viajeInicioTs)/60000,
-      fechaInicio: _viajeInicioTs, fechaFin: Date.now(),
-      nivelRiesgo: _evaluarRiesgoRuta().nivel, estadoOficial: ESTADO_OFICIAL_RUTA
-    });
+  if(_viajeInicioTs&&RUTA){
+    const h=_cargarHistorial();
+    h.unshift({origen:ORIGEN.nombre,destino:DESTINO.nombre,distanciaKm:_kmPrevios+RUTA.distanciaKm,duracionRealMin:(Date.now()-_viajeInicioTs)/60000,fechaInicio:_viajeInicioTs,fechaFin:Date.now(),nivelRiesgo:_evaluarRiesgoRuta().nivel,estadoOficial:ESTADO_OFICIAL_RUTA});
+    localStorage.setItem('sat_historial_viajes',JSON.stringify(h.slice(0,_HISTORIAL_MAX)));
   }
-  _viajeInicioTs=null;
-  _borrarViajeEnCurso();
-  _saliendoNavIntencional=true;
-  DESTINO=null; RUTA=null;
-  mostrarPantalla('buscar');
-  history.go(-(_PROFUNDIDAD.nav+_extraPushesNav)); // vuelve directo a la búsqueda, sin pasar por el preview viejo
+  _viajeInicioTs=null; _borrarViajeEnCurso(); _pedidoRuta++; RUTA=null; _auto=null;
+  if(_mapas.nav){ _mapas.nav.m.remove(); _mapas.nav=null; }
+  _saliendoNavIntencional=true; mostrarPantalla('buscar');
+  history.go(-((_desdeBuscar?1:2)+_extraPushesNav));
   toast('Viaje finalizado');
 }
-
-// ═══════════════════════════════════════════════════════════════
-// ARRANQUE
-// ═══════════════════════════════════════════════════════════════
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
-history.replaceState({screen:'buscar', profundidad:0}, '', '#buscar');
+history.replaceState({screen:'buscar'},'','#buscar');
 iniciarUbicacionActual();
 _chequearViajeEnCurso();
+_cargarPais().catch(()=>{}); // queda guardado para usarlo sin señal
 </script>
 
 <script>
