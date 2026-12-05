@@ -31,4 +31,7 @@ assert.strictEqual(tt.legs[0].steps[1].maneuver.type,'roundabout');
 assert.strictEqual(tt.legs[0].steps[1].maneuver.exit,2);
 assert.strictEqual(tt.legs[0].steps[1].ref,'RN22');
 assert.strictEqual(tt.legs[0].steps[2].maneuver.type,'new name');
+const rot=R.deTomTom({summary:{lengthInMeters:900,travelTimeInSeconds:60},legs:[{points:[{latitude:-39,longitude:-68}]}],
+  guidance:{instructions:['ROUNDABOUT_LEFT','TAKE_EXIT','TAKE_EXIT'].map((m,i)=>({maneuver:m,routeOffsetInMeters:[0,130,900][i],travelTimeInSeconds:i*30,point:{latitude:-39,longitude:-68}}))}});
+assert.deepStrictEqual(rot.legs[0].steps.map(x=>x.maneuver.type),['roundabout','exit roundabout','off ramp']);
 console.log('ruta.js: ok');

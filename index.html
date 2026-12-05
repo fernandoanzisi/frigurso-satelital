@@ -303,7 +303,7 @@ const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+_I[n]+'</sv
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
 // escudo de ruta a partir del "ref" real (RN22, RP7, A001...)
 function escudo(ref){
-  const m=/\b(RN|RP)\s*0*(\d+[A-Z]?)/.exec(ref||''); if(!m) return '';
+  const m=/\b(RN|RP)[\s-]*0*(\d+[A-Z]?)/.exec(ref||''); if(!m) return '';
   return '<svg width="46" height="48" viewBox="0 0 46 48" role="img" aria-label="'+m[1]+' '+m[2]+'"><path d="M3 4h40v22c0 11-10 16-20 20C13 42 3 37 3 26z" fill="#fff" stroke="#111" stroke-width="2.5"/><g fill="#111" font-family="Overpass,sans-serif" text-anchor="middle" font-weight="900"><text x="23" y="17" font-size="11">'+m[1]+'</text><text x="23" y="36" font-size="'+(m[2].length>2?15:19)+'">'+m[2]+'</text></g></svg>';
 }
 let _toastT;
@@ -451,7 +451,7 @@ function _prepararRuta(){
 }
 const _esManiobra=p=>!/^(depart|exit roundabout|exit rotary|notification)$/.test(p.tipo) && !(p.tipo==='new name'&&/straight/.test(p.mod));
 function _refPrincipal(){
-  const km={}; PASOS.forEach(p=>{ const m=/(RN|RP)\s*\d+/.exec(p.ref||''); if(m) km[m[0]]=(km[m[0]]||0)+(p.distanciaM||0); });
+  const km={}; PASOS.forEach(p=>{ const m=/(RN|RP)[\s-]*\d+/.exec(p.ref||''); if(m) km[m[0]]=(km[m[0]]||0)+(p.distanciaM||0); });
   return Object.keys(km).sort((a,b)=>km[b]-km[a])[0]||'';
 }
 
@@ -1042,7 +1042,7 @@ function _mostrarAviso(texto,icono,maxima){
 let _vozActiva=true;
 function _hablar(texto){
   if(!_vozActiva||!('speechSynthesis' in window)) return;
-  const u=new SpeechSynthesisUtterance(texto.replace(/\bkm\b/g,'kilómetros').replace(/\bRN\b/g,'ruta nacional').replace(/\bRP\b/g,'ruta provincial')); u.lang='es-AR';
+  const u=new SpeechSynthesisUtterance(texto.replace(/\bkm\b/g,'kilómetros').replace(/\bRN\b-?/g,'ruta nacional ').replace(/\bRP\b-?/g,'ruta provincial ')); u.lang='es-AR';
   window.speechSynthesis.speak(u); // en cola: un aviso no corta al anterior
 }
 function toggleVozNav(){

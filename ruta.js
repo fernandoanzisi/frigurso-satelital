@@ -120,7 +120,10 @@ function deTomTom(ruta){
   if(!ins.length) throw new Error('TomTom sin indicaciones');
   const coords=[]; ruta.legs.forEach(l=>l.points.forEach(p=>coords.push([p.longitude,p.latitude])));
   const steps=ins.map((x,i)=>{
-    const sig=ins[i+1], [type,modifier]=_TT[x.maneuver]||['new name','straight'];
+    let [type,modifier]=_TT[x.maneuver]||['new name','straight'];
+    const ant=ins[i-1], sig=ins[i+1];
+    // la salida de una rotonda ya está dicha en la instrucción de entrada
+    if(x.maneuver==='TAKE_EXIT'&&ant&&/^ROUNDABOUT/.test(ant.maneuver)&&x.routeOffsetInMeters-ant.routeOffsetInMeters<500) type='exit roundabout';
     return {
       name:x.street||'', ref:(x.roadNumbers||[]).join(';'),
       distance:sig?sig.routeOffsetInMeters-x.routeOffsetInMeters:0,
